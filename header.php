@@ -107,7 +107,7 @@ $kjpsThemeColor = kjps_theme_value('brand-900', $kjpsTheme);
 <header class="site-header" id="siteHeader">
   <div class="container header__inner">
     <a class="brand" href="index.php">
-      <img class="brand__logo" src="<?php echo e($logo); ?>" alt="<?php echo e($schoolName); ?> logo" width="68" height="68">
+      <img class="brand__logo" src="<?php echo e($logo); ?>" alt="<?php echo e($schoolName); ?> logo" width="100" height="100">
       <span>
         <span class="brand__name"><?php echo e($brandName); ?></span>
         <span class="brand__tagline"><?php echo e($brandLine); ?></span>

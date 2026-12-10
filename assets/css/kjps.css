@@ -4074,3 +4074,118 @@ body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Desktop: full-bleed layout
+   The brand and menu span the whole viewport, and every section's content
+   fills the available width (gutters only), instead of sitting in a 1180px
+   column. Phones and tablets keep their compact header.
+   ========================================================================== */
+@media (min-width: 1100px) {
+  :root {
+    --container: 100%;
+    --gutter: clamp(1.25rem, 3vw, 4rem);
+    --header-h: 118px;
+  }
+
+  .header__inner {
+    max-width: none;
+    gap: clamp(1rem, 1.8vw, 2rem);
+  }
+
+  .brand {
+    gap: 1rem;
+  }
+
+  .brand__logo {
+    width: 100px;
+    height: 100px;
+  }
+
+  .brand__name {
+    font-size: 1.45rem;
+  }
+
+  .brand__tagline {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+  }
+
+  /* Links spread across the middle of the header so the bar reads edge to
+     edge, with the brand on the left and the actions on the right. */
+  .nav {
+    flex: 1 1 auto;
+    justify-content: space-evenly;
+    margin-left: clamp(0.5rem, 2vw, 2.5rem);
+    gap: 0;
+  }
+
+  .nav__link {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.94rem;
+  }
+
+  .header__actions {
+    margin-left: 0;
+  }
+
+  /* The small-screen rule hides the apply button; desktops keep it. */
+  .header__actions .btn--accent {
+    display: inline-flex;
+  }
+
+  /* Keep hero copy clear of the photo now that the container is wider. */
+  .hero__slide > .container {
+    padding-right: 56%;
+  }
+
+  .hero__body {
+    max-width: 680px;
+  }
+}
+
+/* Full-bleed header, narrower desktops: keep the 100px logo where there is
+   room and scale the menu down so the bar never overflows. */
+@media (min-width: 1280px) and (max-width: 1499px) {
+  .brand__name {
+    font-size: 1.32rem;
+  }
+
+  .nav__link {
+    padding: 0.68rem 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  .header__actions .btn--outline {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .brand__logo {
+    width: 84px;
+    height: 84px;
+  }
+
+  .brand__name {
+    font-size: 1.2rem;
+  }
+
+  .brand__tagline {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+  }
+
+  .nav__link {
+    padding: 0.6rem 0.48rem;
+    font-size: 0.86rem;
+  }
+
+  .header__actions .btn--outline {
+    display: none;
+  }
+
+  .header__actions .btn--sm {
+    padding-inline: 1rem;
+  }
+}

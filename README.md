@@ -44,6 +44,9 @@ custom properties (`--brand-*`, `--accent-*`, text, lines, hero scrims) which `h
 in a small `<style id="theme-tokens">`. Choosing a theme in *Site settings → Colours & theme*
 therefore re-skins every public page — header, buttons, links, hero and footer — with no rebuild.
 Motion is CSS-only and honours `prefers-reduced-motion` (reveals, hero entrance, hover lifts).
+From 1100px up the layout is full-bleed: the 100px logo and menu span the whole viewport, and every
+section's content fills the available width (gutters only) instead of sitting in a fixed column;
+long-form prose still uses a readable narrow measure.
 
 ### Progressive web app
 | File | Purpose |
