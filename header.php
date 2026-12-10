@@ -20,15 +20,19 @@ $phone = trim((string) ($site['mobile1'] ?? ''));
 $phone2 = trim((string) ($site['mobile2'] ?? ''));
 $email = trim((string) ($site['email'] ?? 'kjpspipla@gmail.com'));
 $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
+
+require_once __DIR__ . '/include/theme.php';
+$kjpsTheme = kjps_theme_current();
+$kjpsThemeColor = kjps_theme_value('brand-900', $kjpsTheme);
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="<?php echo e($kjpsTheme['preset']); ?>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><?php echo e($metaTitle); ?></title>
   <meta name="description" content="<?php echo e($pageDesc); ?>">
-  <meta name="theme-color" content="#1f1550">
+  <meta name="theme-color" content="<?php echo e($kjpsThemeColor); ?>">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="<?php echo e('https://kjohnpublicschool.com/' . ($currentPage === 'index.php' ? '' : $currentPage)); ?>">
 
@@ -51,6 +55,7 @@ $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
   <link rel="preload" href="assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?php echo e(asset('assets/css/kjps.css')); ?>">
+  <style id="theme-tokens"><?php echo kjps_theme_css($kjpsTheme); ?></style>
   <script>document.documentElement.classList.add('js-reveal');</script>
 
   <script type="application/ld+json">
@@ -102,7 +107,7 @@ $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
 <header class="site-header" id="siteHeader">
   <div class="container header__inner">
     <a class="brand" href="index.php">
-      <img class="brand__logo" src="<?php echo e($logo); ?>" alt="<?php echo e($schoolName); ?> logo" width="58" height="58">
+      <img class="brand__logo" src="<?php echo e($logo); ?>" alt="<?php echo e($schoolName); ?> logo" width="68" height="68">
       <span>
         <span class="brand__name"><?php echo e($brandName); ?></span>
         <span class="brand__tagline"><?php echo e($brandLine); ?></span>

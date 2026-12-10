@@ -36,8 +36,14 @@ Shared building blocks live in `include/`:
 ### Design system
 `assets/css/kjps.css` holds the tokens (colour, spacing, radius, elevation), layout, components
 and responsive rules. `assets/js/kjps.js` contains every interaction: navigation, slider,
-lightbox, accordions, form validation, table filtering, install banner and back-to-top.
-Fonts are self-hosted in `assets/fonts/` (no third-party CDN requests).
+lightbox, accordions, form validation, table filtering, install banner, scroll progress,
+staggered reveals and back-to-top. Fonts are self-hosted in `assets/fonts/` (no CDN requests).
+
+The palette is data-driven: `include/theme.php` turns the row stored in `site_theme` into CSS
+custom properties (`--brand-*`, `--accent-*`, text, lines, hero scrims) which `header.php` prints
+in a small `<style id="theme-tokens">`. Choosing a theme in *Site settings → Colours & theme*
+therefore re-skins every public page — header, buttons, links, hero and footer — with no rebuild.
+Motion is CSS-only and honours `prefers-reduced-motion` (reveals, hero entrance, hover lifts).
 
 ### Progressive web app
 | File | Purpose |
@@ -116,8 +122,9 @@ verbose PHP errors. Delete that file (or set `KJPS_DB_DRIVER=mysql`) to use MySQ
    ```
 
    The migration is idempotent where MySQL allows it and adds: slider visibility/order, publish
-   flags, `messages`, `activity_log`, login roles/password hashes, indexes, and the friendly name
-   for the legacy admin account.
+   flags, `messages`, `activity_log`, `site_theme` (the colour palette), login roles/password
+   hashes, indexes, and the friendly name for the legacy admin account. The site also creates
+   `site_theme` automatically the first time a theme is saved from the admin panel.
 4. Set the database credentials with environment variables (`KJPS_DB_HOST`, `KJPS_DB_USER`,
    `KJPS_DB_PASS`, `KJPS_DB_NAME`, `KJPS_DB_PORT`) or edit `include/config.php`.
 5. Sign in at `/admin/` with the existing account (`adminkjps`). The first successful sign-in
@@ -148,6 +155,10 @@ static assets, blocks PHP execution inside media folders, and rewrites `service-
   Pasted content from Word/Google Docs is cleaned before saving.
 * **Settings** — school name, address, phone numbers, email, map embed URL, logo, statistics and
   the home page copy. These values feed the header, footer, contact page and metadata.
+* **Colours & theme** — six ready-made palettes (Royal indigo, Forest & gold, Ocean blue,
+  Maroon & marigold, Graphite & copper, Teal & coral) plus custom primary/accent hex colours, with
+  a live preview of the header and hero. Saving repaints the whole public site instantly; the
+  browser theme colour (`<meta name="theme-color">`) follows too.
 * **Enquiries** — filter by status/class, open a record, add office notes, mark contacted/admitted,
   export the filtered list to CSV.
 * **Users** — administrators manage accounts; editors can publish content and edit their own

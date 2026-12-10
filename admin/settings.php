@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . '/include/config.php';
+require_once dirname(__DIR__) . '/include/theme.php';
 admin_require_login();
 
 $tabs = array(
     'general' => 'School details',
     'home' => 'Home page',
     'offer' => 'Why choose us',
+    'theme' => 'Colours & theme',
 );
 
 $generalFields = array(
@@ -61,6 +63,35 @@ $errors = array();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid($_POST['csrf'] ?? '')) {
         $errors[] = 'Your session expired. Please submit the form again.';
+    } elseif ($tab === 'theme') {
+        $presets = kjps_theme_presets();
+        $preset = (string) ($_POST['theme_preset'] ?? 'indigo');
+        if ($preset !== 'custom' && isset($presets[$preset])) {
+            $primary = $presets[$preset]['primary'];
+            $accent = $presets[$preset]['accent'];
+        } else {
+            $preset = 'custom';
+            $primary = kjps_theme_hex($_POST['theme_primary'] ?? '');
+            $accent = kjps_theme_hex($_POST['theme_accent'] ?? '');
+            if ($primary === '' || $accent === '') {
+                $errors[] = 'Choose a preset, or enter two valid hex colours such as #4a3aa8 and #f5821f.';
+            }
+        }
+        if (!$errors) {
+            try {
+                kjps_theme_save($preset, $primary, $accent);
+                activity_log('updated colours', 'theme', null, $presets[$preset]['label'] ?? 'Custom palette');
+                flash('success', 'Colour theme saved. Every page now uses the new palette.');
+                redirect('settings.php?tab=theme');
+            } catch (Throwable $exception) {
+                $errors[] = $exception->getMessage();
+            }
+        }
+        $themeDraft = array(
+            'preset' => $preset,
+            'primary' => $primary !== '' ? $primary : kjps_theme_current()['primary'],
+            'accent' => $accent !== '' ? $accent : kjps_theme_current()['accent'],
+        );
     } else {
         $config = $map[$tab];
         $table = $config['table'];
@@ -96,15 +127,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$config = $map[$tab];
-$values = db_row("SELECT * FROM `" . $config['table'] . "` ORDER BY id ASC LIMIT 1") ?: array();
+$config = $map[$tab] ?? array('table' => '', 'fields' => array());
+$values = $config['table'] !== '' ? (db_row("SELECT * FROM `" . $config['table'] . "` ORDER BY id ASC LIMIT 1") ?: array()) : array();
+$themeNow = $tab === 'theme' ? (isset($themeDraft) ? $themeDraft : kjps_theme_current()) : null;
+$themePresets = $tab === 'theme' ? kjps_theme_presets() : array();
 
-admin_layout_start('Site settings', $tab === 'home' ? 'settings.php?tab=home' : 'settings.php', array('crumb' => 'Admin'));
+$activeHref = 'settings.php';
+if ($tab === 'home') {
+    $activeHref = 'settings.php?tab=home';
+} elseif ($tab === 'theme') {
+    $activeHref = 'settings.php?tab=theme';
+}
+admin_layout_start('Site settings', $activeHref, array('crumb' => 'Admin'));
 ?>
 <div class="cms-page-head">
   <div>
     <h2>Site settings</h2>
-    <p>The details that appear across every page — name, contact information, branding and home page copy.</p>
+    <p>School details, home page copy, and the colour theme that brands every page.</p>
   </div>
   <div class="cms-actions">
     <a class="cms-btn cms-btn--ghost" href="../contact.php" target="_blank" rel="noopener"><?php echo icon('external'); ?>Check contact page</a>
@@ -121,6 +160,191 @@ admin_layout_start('Site settings', $tab === 'home' ? 'settings.php?tab=home' : 
   <div class="cms-flash cms-flash--error"><?php echo icon('alert'); ?><span><?php echo e($error); ?></span></div>
 <?php endforeach; ?>
 
+<?php if ($tab === 'theme'): ?>
+<form method="post" action="settings.php?tab=theme" class="cms-theme-form" data-theme-form>
+  <?php echo csrf_field(); ?>
+
+  <div class="cms-card cms-card--pad">
+    <div class="cms-theme-intro">
+      <div>
+        <h3 class="u-mt-0">School palette</h3>
+        <p class="u-small u-muted u-mb-0">Pick a ready-made palette or set your own school colours. The header, buttons, links, hero and footer all follow it instantly.</p>
+      </div>
+      <a class="cms-btn cms-btn--ghost cms-btn--sm" href="../index.php" target="_blank" rel="noopener"><?php echo icon('external'); ?>View website</a>
+    </div>
+
+    <div class="cms-theme-grid">
+      <?php foreach ($themePresets as $key => $preset): ?>
+        <?php $isActive = $themeNow['preset'] === $key; ?>
+        <label class="cms-theme-card<?php echo $isActive ? ' is-active' : ''; ?>">
+          <input type="radio" name="theme_preset" value="<?php echo e($key); ?>"
+                 data-primary="<?php echo e($preset['primary']); ?>"
+                 data-accent="<?php echo e($preset['accent']); ?>"
+                 <?php echo $isActive ? 'checked' : ''; ?>>
+          <span class="cms-theme-swatch" style="--swatch-a:<?php echo e($preset['primary']); ?>;--swatch-b:<?php echo e($preset['accent']); ?>">
+            <i></i><i></i><i></i>
+          </span>
+          <span class="cms-theme-card__body">
+            <strong><?php echo e($preset['label']); ?></strong>
+            <small><?php echo e($preset['note']); ?></small>
+            <em><?php echo e($preset['primary']); ?> · <?php echo e($preset['accent']); ?></em>
+          </span>
+          <span class="cms-theme-check" aria-hidden="true"><?php echo icon('check'); ?></span>
+        </label>
+      <?php endforeach; ?>
+
+      <?php $isCustom = $themeNow['preset'] === 'custom'; ?>
+      <label class="cms-theme-card cms-theme-card--custom<?php echo $isCustom ? ' is-active' : ''; ?>">
+        <input type="radio" name="theme_preset" value="custom" <?php echo $isCustom ? 'checked' : ''; ?>>
+        <span class="cms-theme-swatch cms-theme-swatch--custom" style="--swatch-a:<?php echo e($themeNow['primary']); ?>;--swatch-b:<?php echo e($themeNow['accent']); ?>">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="cms-theme-card__body">
+          <strong>Custom colours</strong>
+          <small>Use the two colours below for a fully bespoke palette.</small>
+          <em>Your school, your colours</em>
+        </span>
+        <span class="cms-theme-check" aria-hidden="true"><?php echo icon('check'); ?></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="cms-card cms-card--pad u-mt-2">
+    <h3 class="u-mt-0">Custom colours</h3>
+    <p class="u-small u-muted">Applied when “Custom colours” is selected. Use a hex value with the # (dark, saturated colours give the best contrast).</p>
+    <div class="cms-theme-colors">
+      <label class="cms-color-field">
+        <span class="cms-color-field__label">Primary colour <small>Header, buttons, links</small></span>
+        <span class="cms-color-field__inputs">
+          <input type="color" value="<?php echo e($themeNow['primary']); ?>" data-theme-picker="primary" aria-label="Primary colour picker">
+          <input type="text" name="theme_primary" value="<?php echo e($themeNow['primary']); ?>" maxlength="7" spellcheck="false" autocomplete="off" data-theme-hex="primary" aria-label="Primary colour hex value">
+        </span>
+      </label>
+      <label class="cms-color-field">
+        <span class="cms-color-field__label">Accent colour <small>Buttons, highlights, hover states</small></span>
+        <span class="cms-color-field__inputs">
+          <input type="color" value="<?php echo e($themeNow['accent']); ?>" data-theme-picker="accent" aria-label="Accent colour picker">
+          <input type="text" name="theme_accent" value="<?php echo e($themeNow['accent']); ?>" maxlength="7" spellcheck="false" autocomplete="off" data-theme-hex="accent" aria-label="Accent colour hex value">
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="cms-card cms-card--pad u-mt-2">
+    <div class="cms-theme-intro">
+      <h3 class="u-mt-0">Live preview</h3>
+      <span class="u-small u-muted">Updates as you choose — save to publish.</span>
+    </div>
+    <div class="cms-theme-preview" data-theme-preview style="--pv-brand:<?php echo e($themeNow['primary']); ?>;--pv-accent:<?php echo e($themeNow['accent']); ?>">
+      <div class="cms-theme-preview__bar">
+        <span class="cms-theme-preview__brand"><i></i>K John Public School</span>
+        <span class="cms-theme-preview__nav"><i></i><i></i><i></i><i></i></span>
+        <span class="cms-theme-preview__pill">Apply online</span>
+      </div>
+      <div class="cms-theme-preview__body">
+        <div class="cms-theme-preview__copy">
+          <span class="cms-theme-preview__eyebrow">Admissions open</span>
+          <strong>Dare to dream and soar</strong>
+          <p>A CBSE school in Pipla, Nagpur where every child is recognised.</p>
+          <span class="cms-theme-preview__cta">Start an application</span>
+        </div>
+        <span class="cms-theme-preview__photo"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cms-card cms-card--pad u-mt-2 u-flex cms-savebar">
+    <button class="cms-btn" type="submit"><?php echo icon('check'); ?>Save theme</button>
+    <button class="cms-btn cms-btn--ghost" type="button" data-theme-reset>Reset to Royal indigo</button>
+    <span class="u-muted u-small">Changes take effect immediately on every page.</span>
+  </div>
+</form>
+
+<script>
+(function () {
+  var form = document.querySelector('[data-theme-form]');
+  if (!form) return;
+  var preview = form.querySelector('[data-theme-preview]');
+  var radios = Array.prototype.slice.call(form.querySelectorAll('input[name="theme_preset"]'));
+  var pickers = {
+    primary: form.querySelector('[data-theme-picker="primary"]'),
+    accent: form.querySelector('[data-theme-picker="accent"]')
+  };
+  var hexes = {
+    primary: form.querySelector('[data-theme-hex="primary"]'),
+    accent: form.querySelector('[data-theme-hex="accent"]')
+  };
+
+  function paint(primary, accent) {
+    preview.style.setProperty('--pv-brand', primary);
+    preview.style.setProperty('--pv-accent', accent);
+  }
+
+  function select(value) {
+    radios.forEach(function (radio) {
+      radio.checked = radio.value === value;
+      radio.closest('.cms-theme-card').classList.toggle('is-active', radio.checked);
+    });
+  }
+
+  function syncFromSelection() {
+    var active = radios.filter(function (r) { return r.checked; })[0];
+    if (!active) return;
+    if (active.value === 'custom') {
+      paint(hexes.primary.value || '#4a3aa8', hexes.accent.value || '#f5821f');
+    } else {
+      paint(active.getAttribute('data-primary'), active.getAttribute('data-accent'));
+    }
+  }
+
+  function normalise(value) {
+    value = (value || '').trim();
+    if (value && value.charAt(0) !== '#') value = '#' + value;
+    return /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : '';
+  }
+
+  radios.forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      radios.forEach(function (other) {
+        other.closest('.cms-theme-card').classList.toggle('is-active', other.checked);
+      });
+      syncFromSelection();
+    });
+  });
+
+  ['primary', 'accent'].forEach(function (key) {
+    pickers[key].addEventListener('input', function () {
+      hexes[key].value = pickers[key].value;
+      select('custom');
+      syncFromSelection();
+    });
+    hexes[key].addEventListener('input', function () {
+      var value = normalise(hexes[key].value);
+      if (value) pickers[key].value = value;
+      select('custom');
+      syncFromSelection();
+    });
+  });
+
+  var reset = form.querySelector('[data-theme-reset]');
+  if (reset) {
+    reset.addEventListener('click', function () {
+      var indigo = radios.filter(function (r) { return r.value === 'indigo'; })[0];
+      if (!indigo) return;
+      select('indigo');
+      hexes.primary.value = indigo.getAttribute('data-primary');
+      hexes.accent.value = indigo.getAttribute('data-accent');
+      pickers.primary.value = indigo.getAttribute('data-primary');
+      pickers.accent.value = indigo.getAttribute('data-accent');
+      syncFromSelection();
+    });
+  }
+
+  syncFromSelection();
+})();
+</script>
+<?php else: ?>
+
 <form method="post" enctype="multipart/form-data" action="settings.php?tab=<?php echo e($tab); ?>">
   <?php echo csrf_field(); ?>
   <div class="cms-card cms-card--pad">
@@ -133,6 +357,7 @@ admin_layout_start('Site settings', $tab === 'home' ? 'settings.php?tab=home' : 
     <span class="u-muted u-small">Changes take effect immediately.</span>
   </div>
 </form>
+<?php endif; ?>
 
 <?php if ($tab === 'general'): ?>
   <section class="cms-card cms-card--pad u-mt-2">

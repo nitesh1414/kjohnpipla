@@ -189,6 +189,7 @@ function admin_nav_groups()
             array('label' => 'Messages', 'href' => 'messages.php', 'icon' => 'message', 'count' => $newMessages),
         ),
         'Admin' => array(
+            array('label' => 'Appearance', 'href' => 'settings.php?tab=theme', 'icon' => 'sparkles'),
             array('label' => 'Site settings', 'href' => 'settings.php', 'icon' => 'settings'),
             array('label' => 'Users', 'href' => 'users.php', 'icon' => 'lock'),
             array('label' => 'Activity log', 'href' => 'activity.php', 'icon' => 'clock'),

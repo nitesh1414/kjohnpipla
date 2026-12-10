@@ -82,6 +82,19 @@
     toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
   });
 
+  // Keep the current section visible inside the (scrollbar-less) sidebar.
+  var activeLink = document.querySelector('.cms-nav__link.is-active');
+  if (activeLink) {
+    var navRail = activeLink.closest('.cms-nav');
+    if (navRail) {
+      var linkBox = activeLink.getBoundingClientRect();
+      var railBox = navRail.getBoundingClientRect();
+      if (linkBox.top < railBox.top || linkBox.bottom > railBox.bottom) {
+        navRail.scrollTop += linkBox.top - railBox.top - railBox.height / 2 + navRail.clientHeight / 2;
+      }
+    }
+  }
+
   document.querySelectorAll('.cms-flash').forEach(function (flash) {
     setTimeout(function () {
       flash.style.transition = 'opacity .4s ease';

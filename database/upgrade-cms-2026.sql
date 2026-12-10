@@ -75,3 +75,11 @@ UPDATE `login` SET `display_name` = 'School Administrator'
   WHERE (`display_name` IS NULL OR `display_name` = '') AND `username` = 'adminkjps';
 UPDATE `login` SET `role` = 'admin'
   WHERE `username` = 'adminkjps' AND (`role` IS NULL OR `role` = '' OR `role` = 'editor');
+
+CREATE TABLE IF NOT EXISTS `site_theme` (
+  `id` INT NOT NULL PRIMARY KEY,
+  `preset` VARCHAR(40) NOT NULL DEFAULT 'custom',
+  `primary_color` VARCHAR(16) NOT NULL,
+  `accent_color` VARCHAR(16) NOT NULL,
+  `updated_at` VARCHAR(32) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

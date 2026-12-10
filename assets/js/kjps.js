@@ -130,6 +130,22 @@
     start();
   }
 
+  /* ---------- Scroll progress ---------- */
+  var progress = document.createElement('div');
+  progress.className = 'scroll-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(progress);
+  var pageHeight = function () {
+    return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  };
+  var paintProgress = function () {
+    var ratio = Math.min(1, Math.max(0, window.scrollY / pageHeight()));
+    progress.style.transform = 'scaleX(' + ratio + ')';
+  };
+  paintProgress();
+  window.addEventListener('scroll', paintProgress, { passive: true });
+  window.addEventListener('resize', paintProgress, { passive: true });
+
   /* ---------- Reveal on scroll ---------- */
   var revealEls = $$('[data-reveal]');
   if (revealEls.length) {
@@ -144,7 +160,21 @@
           }
         });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-      revealEls.forEach(function (el) { observer.observe(el); });
+      revealEls.forEach(function (el) {
+        // Stagger siblings that reveal together so grids cascade instead of
+        // popping in all at once.
+        var parent = el.parentElement;
+        if (parent) {
+          var group = Array.prototype.filter.call(parent.children, function (child) {
+            return child.hasAttribute && child.hasAttribute('data-reveal');
+          });
+          var index = group.indexOf(el);
+          if (index > 0) {
+            el.style.setProperty('--reveal-delay', Math.min(index, 6) * 70 + 'ms');
+          }
+        }
+        observer.observe(el);
+      });
     }
   }
 
