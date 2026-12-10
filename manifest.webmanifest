@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "K John Public School, Pipla",
+  "short_name": "KJPS",
+  "description": "A CBSE school by the Montfort Education Society in Pipla, Nagpur — admissions, fees, news, gallery and enquiries.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "/index.php",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#fbf9f6",
+  "theme_color": "#1f1550",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "assets/icons/icon-96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Apply online",
+      "short_name": "Apply",
+      "description": "Registration form for the 2026–27 session",
+      "url": "/online-reg.php",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Fee structure",
+      "short_name": "Fees",
+      "url": "/fees-structure.php",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Photo gallery",
+      "short_name": "Gallery",
+      "url": "/gallery.php",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Contact the school",
+      "short_name": "Contact",
+      "url": "/contact.php",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

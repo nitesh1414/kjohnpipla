@@ -1,7 +1,6 @@
 <?php
-session_name("start");
-session_start();
-$conn=mysqli_connect('localhost','u784555160_kjohnasoli','duv0|x6C#','u784555160_kjohnasoli');
-
-
-?>
+/**
+ * CMS bootstrap. Shares the database, session and helpers with the public site.
+ */
+require_once dirname(__DIR__, 2) . '/include/config.php';
+require_once __DIR__ . '/cms.php';

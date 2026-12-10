@@ -1,0 +1,20 @@
+# Generated media variants (regenerated on demand by include/media.php)
+cache/img/*
+!cache/img/.gitkeep
+
+# Runtime data used by the local preview harness
+preview/data/*.sqlite
+preview/data/*.sqlite-*
+preview/data/sessions/
+preview/data/.sqlite-mode
+preview/__pycache__/
+__pycache__/
+
+# Uploaded gallery photos (kept on the server, not in version control)
+uploads/gallery/*
+!uploads/gallery/.htaccess
+
+# Local tooling
+node_modules/
+.DS_Store
+*.log

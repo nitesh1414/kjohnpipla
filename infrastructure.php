@@ -1,85 +1,81 @@
-<?php 
+<?php
+require_once __DIR__ . '/include/config.php';
+$row = db_row("SELECT * FROM infrastructure ORDER BY id DESC LIMIT 1") ?: array();
+$photos = gallery_files('infrastructure_gallery', 24);
 
-include("header.php");    
-   
-$query1="SELECT * FROM `infrastructure`";
-$infrastructure=mysqli_query($conn, $query1);
-
-
-
-?>   
-    
-    <div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-      <div class="overlay"></div>
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-          <div class="col-md-8 ftco-animate text-center">
-           
-            <h1 class="mb-3 bread">Infrastructure</h1>
-          </div>
+$page_title = 'Infrastructure & Campus';
+$page_desc = 'Classrooms, laboratories, library, sports facilities and transport at K John Public School, Pipla Nagpur.';
+include __DIR__ . '/header.php';
+page_hero('Our Campus', 'Purpose-built learning spaces on Besa Road, with room to grow.', 'assets/img/page-hero/campus.webp', array(array('label' => 'Campus')));
+?>
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div class="split__body" data-reveal>
+        <span class="eyebrow">The campus</span>
+        <h2>Designed for how children actually learn</h2>
+        <div class="prose">
+          <?php if (!empty($row['description'])): ?>
+            <?php echo $row['description']; ?>
+          <?php else: ?>
+            <?php empty_state('Campus information is being updated'); ?>
+          <?php endif; ?>
+        </div>
+      </div>
+      <div class="split__media" data-reveal>
+        <div class="card card--pad" style="background:var(--brand-050);border:0">
+          <span class="eyebrow">Facilities at a glance</span>
+          <ul class="check-list" style="margin-bottom:0">
+            <li><?php echo icon('check-circle'); ?><span>Smart classrooms and activity rooms</span></li>
+            <li><?php echo icon('check-circle'); ?><span>Science, computer and language laboratories</span></li>
+            <li><?php echo icon('check-circle'); ?><span>Library and reading corner</span></li>
+            <li><?php echo icon('check-circle'); ?><span>Playground, indoor games and assembly ground</span></li>
+            <li><?php echo icon('check-circle'); ?><span>Safe drinking water, medical room and transport</span></li>
+          </ul>
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <section class="ftco-section">
-      <div class="container">
-        <div class="row d-flex">
-        
-          <div class="col-md-12 pl-md-5 ftco-animate">
-            <h2 class="mb-12">Infrastructure</h2>
-            <p>&nbsp;</p>
-           </div>
-        </div>
-      </div>
-    </section>
-   <?php
-     while($row1 = mysqli_fetch_assoc($infrastructure)){
-    
-    ?>
-    <section class="ftco-section">
-    	<div class="container">
-    		<div class="row d-flex">
-    			<div class="col-md-4 d-flex ftco-animate">
-          <img class="card-img" src="infrastructure_gallery/<?php echo ($row1['image']); ?>" />
-    				
-    			</div>
-    			<div class="col-md-8 pl-md-5 ftco-animate">
-    				<h2 class="mb-4"><?php echo ($row1['name']); ?></h2>
-            <p><?php echo ($row1['description']); ?></p>
-    			</div>
-    		</div>
-    	</div>
-    </section>
+<?php if ($photos): ?>
+<section class="section section--alt">
+  <div class="container">
+    <?php section_heading('Walk through', 'Campus gallery', 'Photographs of our classrooms, corridors and grounds.'); ?>
+    <div class="photo-grid" data-reveal>
+      <?php foreach (array_slice($photos, 0, 12) as $photo): ?>
+        <a href="<?php echo e($photo); ?>" data-lightbox=".photo-grid a" data-caption="K John Public School campus">
+          <img src="<?php echo e(img_variant($photo, 720)); ?>" alt="Campus photograph" loading="lazy">
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
 
-    <?php
-}
-    ?>
-
-    <?php include('footer.php'); ?>
-    
-  
-
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
-
-
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/bootstrap-datepicker.js"></script>
-  <script src="js/jquery.timepicker.min.js"></script>
-  <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-  <script src="js/google-map.js"></script>
-  <script src="js/main.js"></script>
-    
-  </body>
-</html>
+<section class="section">
+  <div class="container">
+    <div class="grid-3">
+      <article class="feature" data-reveal>
+        <span class="feature__icon"><?php echo icon('bus'); ?></span>
+        <h3>School transport</h3>
+        <p>Route-based bus service covering Pipla, Besa, Mihan and nearby localities, with trained drivers and attendants.</p>
+        <a class="link-arrow mt-2" href="transport.php">Transport committee <?php echo icon('arrow-right'); ?></a>
+      </article>
+      <article class="feature" data-reveal>
+        <span class="feature__icon"><?php echo icon('shield'); ?></span>
+        <h3>Safety &amp; wellbeing</h3>
+        <p>CCTV coverage, verified staff, fire safety certification, sanitation checks and a trained first-aid team.</p>
+        <a class="link-arrow mt-2" href="mandatory-disclosures.php">Safety certificates <?php echo icon('arrow-right'); ?></a>
+      </article>
+      <article class="feature" data-reveal>
+        <span class="feature__icon"><?php echo icon('book'); ?></span>
+        <h3>Learning resources</h3>
+        <p>Well-stocked library, digital smart boards and a computer lab that supports the CBSE curriculum.</p>
+        <a class="link-arrow mt-2" href="gallery.php">See the gallery <?php echo icon('arrow-right'); ?></a>
+      </article>
+    </div>
+  </div>
+</section>
+<?php cta_band('Visit the campus yourself', 'Campus tours run Monday to Saturday, 9:00 AM to 3:00 PM. Call ahead so we can plan with you.'); ?>
+<?php include __DIR__ . '/footer.php'; ?>

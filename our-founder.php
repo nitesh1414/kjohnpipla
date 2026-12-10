@@ -1,101 +1,47 @@
 <?php
+require_once __DIR__ . '/include/config.php';
+$founder = db_row("SELECT * FROM founders ORDER BY id DESC LIMIT 1") ?: array();
+$quote = db_row("SELECT * FROM founder_text WHERE id = 1") ?: array();
+$name = trim((string) ($founder['name'] ?? '')) ?: 'Dr. K. V. John';
+$image = media_url($founder['image'] ?? '', 'member_gallery');
 
-include("header.php");
-
-$query1 = "SELECT * FROM `founders`";
-$founders = mysqli_query($conn, $query1);
-
-$query2 = "SELECT * FROM `founder_text`";
-$founder_text = mysqli_query($conn, $query2);
-$row2 = mysqli_fetch_assoc($founder_text);
-
-//echo "<pre>";
-//print_r($row2);
-
-//echo $row2 ['name'];
-//exit;
-
-
+$page_title = 'Our Founder';
+$page_desc = 'The vision behind K John Group of Schools — Dr. K. V. John and the Montfort philosophy of holistic education.';
+include __DIR__ . '/header.php';
+page_hero('Our Founder', 'The vision that started it all — education that shapes character, not just marks.', 'assets/img/page-hero/campus.webp', array(array('label' => 'Our Founder')));
 ?>
-<div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-  <div class="overlay"></div>
+<section class="section">
   <div class="container">
-    <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-      <div class="col-md-8 ftco-animate text-center">
-
-        <h1 class="mb-3 bread">Our Founder</h1>
+    <div class="profile">
+      <div class="profile__photo" data-reveal>
+        <?php if ($image && is_file(KJPS_ROOT . '/' . $image)): ?>
+          <img src="<?php echo e(img_variant($image, 760)); ?>" alt="<?php echo e($name); ?>">
+        <?php else: ?>
+          <div style="aspect-ratio:4/5;display:grid;place-items:center;background:var(--brand-050);color:var(--brand-600)">
+            <?php echo icon('user', 'icon'); ?>
+          </div>
+        <?php endif; ?>
       </div>
-    </div>
-  </div>
-</div>
-<section class="ftco-section">
-  <div class="container">
-    <div class="row d-flex">
-
-      <div class="col-md-12 pl-md-5 ftco-animate">
-        <h2 class="mb-12">Our Founder</h2>
-        <p><?php echo ($row2['description']); ?></p>
+      <div data-reveal>
+        <span class="badge">Founder</span>
+        <h2 class="mt-2"><?php echo e($name); ?></h2>
+        <div class="prose">
+          <?php if (!empty($founder['description'])): ?>
+            <?php echo $founder['description']; ?>
+          <?php else: ?>
+            <p>Content for this section is being updated by the school office.</p>
+          <?php endif; ?>
+        </div>
+        <?php if (!empty($quote['description'])): ?>
+          <blockquote class="mt-4"><?php echo $quote['description']; ?></blockquote>
+        <?php endif; ?>
+        <div class="btn-group mt-3">
+          <a class="btn" href="mes.php"><?php echo icon('users'); ?>Montfort Education Society</a>
+          <a class="btn btn--outline" href="kjohn-aims.php">Aims &amp; vision <?php echo icon('arrow-right'); ?></a>
+        </div>
       </div>
     </div>
   </div>
 </section>
-
-<?php
-if (mysqli_num_rows($founders) > 0) {
-
-  while ($row1 = mysqli_fetch_assoc($founders)) {
-?>
-
-    <section class="ftco-section">
-      <div class="container">
-        <div class="row d-flex">
-          <div class="col-md-4 d-flex ftco-animate">
-            <div>
-              <img class="card-img" src="member_gallery/<?php echo ($row1['image']); ?>" />
-            </div>
-
-          </div>
-          <div class="col-md-8 pl-md-5 ftco-animate">
-            <h2 class="mb-4"><?php echo ($row1['name']); ?></h2>
-            <p><?php echo ($row1['description']); ?></p>
-          </div>
-        </div>
-      </div>
-    </section>
-<?php
-  }
-}
-?>
-
-<?php include('footer.php'); ?>
-
-
-
-<!-- loader -->
-<div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px">
-    <circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee" />
-    <circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00" />
-  </svg></div>
-
-
-<script src="js/jquery.min.js"></script>
-<script src="js/jquery-migrate-3.0.1.min.js"></script>
-<script src="js/popper.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-<script src="js/jquery.easing.1.3.js"></script>
-<script src="js/jquery.waypoints.min.js"></script>
-<script src="js/jquery.stellar.min.js"></script>
-<script src="js/owl.carousel.min.js"></script>
-<script src="js/jquery.magnific-popup.min.js"></script>
-<script src="js/aos.js"></script>
-<script src="js/jquery.animateNumber.min.js"></script>
-<script src="js/bootstrap-datepicker.js"></script>
-<script src="js/jquery.timepicker.min.js"></script>
-<script src="js/scrollax.min.js"></script>
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-<script src="js/google-map.js"></script>
-<script src="js/main.js"></script>
-
-</body>
-
-</html>
+<?php cta_band('Come and experience the KJPS difference', 'Book a campus visit and meet the team that will guide your child every day.'); ?>
+<?php include __DIR__ . '/footer.php'; ?>

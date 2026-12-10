@@ -1,0 +1,13 @@
+{
+  "name": "kjps-preview",
+  "private": true,
+  "type": "module",
+  "description": "Local preview harness: serves the PHP site through PHP-WASM with a SQLite mirror of the MySQL dump.",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@php-wasm/node": "3.1.68",
+    "@php-wasm/universal": "3.1.68"
+  }
+}

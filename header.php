@@ -1,110 +1,210 @@
-<?php 
-include "include/config.php";
+<?php
+require_once __DIR__ . '/include/config.php';
 
-$sql = "select * from  school_info" ;
-                    $result=mysqli_query($conn, $sql);
-                    $row=mysqli_fetch_assoc($result);
-                    
-
+$site = site();
+$schoolName = trim((string) ($site['school_name'] ?? 'K John Public School'));
+$displayName = trim(preg_replace('/\s*[\(,]?\s*CBSE\s*\)?/i', '', $schoolName));
+$nameParts = array_map('trim', explode(',', $displayName, 2));
+$brandName = $nameParts[0] !== '' ? $nameParts[0] : 'K John Public School';
+$brandLine = (isset($nameParts[1]) && $nameParts[1] !== '' ? $nameParts[1] : 'Pipla') . ' · CBSE · Nagpur';
+$pageTitle = isset($page_title) && $page_title !== '' ? $page_title : $schoolName;
+$metaTitle = $pageTitle === $schoolName ? $schoolName . ' | Nagpur' : $pageTitle . ' | ' . $schoolName;
+$pageDesc = isset($page_desc) && $page_desc !== ''
+    ? $page_desc
+    : 'K John Public School, Pipla (CBSE) — a Montfort Education Society school on Besa Road, Nagpur. Admissions open for Nur–XII.';
+$ogImage = isset($page_image) && $page_image !== '' ? $page_image : 'assets/icons/og-image.jpg';
+$bodyClass = isset($body_class) ? $body_class : '';
+$logo = 'site_logo/' . ($site['site_logo'] ?? 'kjps_logo.png');
+$address = trim(preg_replace('/\s+/', ' ', (string) ($site['address'] ?? 'Pipla, Besa Road, Nagpur - 440034')));
+$phone = trim((string) ($site['mobile1'] ?? ''));
+$phone2 = trim((string) ($site['mobile2'] ?? ''));
+$email = trim((string) ($site['email'] ?? 'kjpspipla@gmail.com'));
+$currentPage = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
 ?>
-
-
-
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <title>K JOHN PUBLIC SCHOOL</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    
-    <link href="https://fonts.googleapis.com/css?family=Work+Sans:100,200,300,400,500,600,700,800,900" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Fredericka+the+Great" rel="stylesheet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><?php echo e($metaTitle); ?></title>
+  <meta name="description" content="<?php echo e($pageDesc); ?>">
+  <meta name="theme-color" content="#1f1550">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="<?php echo e('https://kjohnpublicschool.com/' . ($currentPage === 'index.php' ? '' : $currentPage)); ?>">
 
-    <link rel="stylesheet" href="css/open-iconic-bootstrap.min.css">
-    <link rel="stylesheet" href="css/animate.css">
-    
-    <link rel="stylesheet" href="css/owl.carousel.min.css">
-    <link rel="stylesheet" href="css/owl.theme.default.min.css">
-    <link rel="stylesheet" href="css/magnific-popup.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<?php echo e($schoolName); ?>">
+  <meta property="og:title" content="<?php echo e($metaTitle); ?>">
+  <meta property="og:description" content="<?php echo e($pageDesc); ?>">
+  <meta property="og:image" content="<?php echo e($ogImage); ?>">
+  <meta name="twitter:card" content="summary_large_image">
 
-    <link rel="stylesheet" href="css/aos.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32">
+  <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KJPS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
 
-    <link rel="stylesheet" href="css/ionicons.min.css">
-    
-    <link rel="stylesheet" href="css/flaticon.css">
-    <link rel="stylesheet" href="css/icomoon.css">
-    <link rel="stylesheet" href="css/style.css">
-  </head>
-  <body>
-	  <div class="py-2 bg-quarternary">
-    	<div class="container">
-    		<div class="row no-gutters d-flex align-items-start align-items-center px-3 px-md-0">
-	    		<div class="col-lg-12 d-block">
-		    		<div class="row d-flex">
-			    		<div class="col-md-6 pr-6 d-flex topper align-items-center">
-			    			<div class="icon bg-fifth mr-2 d-flex justify-content-center align-items-center"><span class="icon-map"></span></div>
-						    <span class="text"><?php echo $row['address']; ?></span>
-					    </div>
-					    <div class="col-md pr-2 d-flex topper align-items-center">
-					    	<div class="icon bg-secondary mr-2 d-flex justify-content-center align-items-center"><span class="icon-paper-plane"></span></div>
-						    <span class="text"><?php echo $row['email']; ?></span>
-					    </div>
-					    <div class="col-md pr-2 d-flex topper align-items-center">
-					    	<div class="icon bg-tertiary mr-2 d-flex justify-content-center align-items-center"><span class="icon-phone2"></span></div>
-						    <span class="text"><?php echo $row['mobile1']; ?></span>
-					    </div>
-              <div class="col-md pr-2 d-flex topper align-items-center social-media">
-              <a href="https://www.facebook.com/kjpspipla/" target="_new"><span class="icon-facebook"  style="color: #FFF;  margin-right: 15px;"></span></a>
-                <a href="#" target="_new"><span class="icon-instagram"  style="color: #FFF;  margin-right: 15px;"></span></a>    
-              <a href="#" target="_new"><span class="icon-youtube" style="color: #FFF; margin-right: 15px;"></span></a>
-                
-              </div>
-				    </div>
-			    </div>
-		    </div>
-		  </div>
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="<?php echo e(asset('assets/css/kjps.css')); ?>">
+  <script>document.documentElement.classList.add('js-reveal');</script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "School",
+    "name": <?php echo json_encode($schoolName); ?>,
+    "description": <?php echo json_encode($pageDesc); ?>,
+    "url": "https://kjohnpublicschool.com/",
+    "logo": <?php echo json_encode($logo); ?>,
+    "telephone": <?php echo json_encode($phone); ?>,
+    "email": <?php echo json_encode($email); ?>,
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Pipla, Besa Road",
+      "addressLocality": "Nagpur",
+      "postalCode": "440034",
+      "addressRegion": "Maharashtra",
+      "addressCountry": "IN"
+    }
+  }
+  </script>
+</head>
+<body class="<?php echo e($bodyClass); ?>">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<?php include __DIR__ . '/include/icons.php'; ?>
+
+<div class="topbar">
+  <div class="container topbar__inner">
+    <ul class="topbar__list">
+      <li><?php echo icon('map-pin'); ?><span><?php echo e($address); ?></span></li>
+      <?php if ($phone): ?>
+        <li><a href="<?php echo e(telephone_href($phone)); ?>"><?php echo icon('phone'); ?><?php echo e($phone); ?></a></li>
+      <?php endif; ?>
+      <li><a href="mailto:<?php echo e($email); ?>"><?php echo icon('mail'); ?><?php echo e($email); ?></a></li>
+    </ul>
+    <div class="topbar__socials">
+      <a href="https://www.facebook.com/kjpspipla/" target="_blank" rel="noopener" aria-label="Facebook"><?php echo icon('facebook'); ?></a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><?php echo icon('instagram'); ?></a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube"><?php echo icon('youtube'); ?></a>
+      <?php if ($phone): ?>
+        <a href="https://wa.me/91<?php echo e(preg_replace('/\D/', '', $phone)); ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><?php echo icon('whatsapp'); ?></a>
+      <?php endif; ?>
     </div>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark ftco_navbar ftco-navbar-light" id="ftco-navbar">
-	    <div class="container d-flex align-items-center">
-	    	<a class="navbar-brand" href="index.php"><img src="<?php echo 'site_logo/'.$row['site_logo']; ?>" alt="Site Logo"> 
-<?php echo $row['school_name']; ?></a>
-				<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
-	        <span class="oi oi-menu"></span> Menu
-	      </button>
-	      <div class="collapse navbar-collapse" id="ftco-nav">
-	        <ul class="navbar-nav ml-auto">
-                <li class="nav-item"><a href="index.php" class="nav-link pl-0" style="background-color: rgba(255,0,0,0.3);">Home</a></li>
-                <li class="dropdown nav-item">
-                    <a href="about.php" data-toggle="dropdown" class="dropdown-toggle nav-link pl-0" style="background-color: rgba(255,127,0,0.3);">About</a>
-                    <ul class="dropdown-menu">
-                        <li class="nav-item"><a href="our-founder.php">Our Founder</a></li>
-                        <li class="nav-item"><a href="kjohn-aims.php">KJohn Aims</a></li>
-                        <li class="nav-item"><a href="mes.php">Montfort Education Society</a></li>
-                        <li class="nav-item"><a href="principal.php">Principal</a></li>
-                        <li class="nav-item"><a href="vice-principal.php">Vice Principal</a></li>
-                        <li class="nav-item"><a href="school-incharge.php">School Incharge</a></li>                 
-                    </ul>
+  </div>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header__inner">
+    <a class="brand" href="index.php">
+      <img class="brand__logo" src="<?php echo e($logo); ?>" alt="<?php echo e($schoolName); ?> logo" width="58" height="58">
+      <span>
+        <span class="brand__name"><?php echo e($brandName); ?></span>
+        <span class="brand__tagline"><?php echo e($brandLine); ?></span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <?php foreach (kjps_menu() as $item): ?>
+        <?php
+        $isActive = in_array($currentPage, $item['match'] ?? array(), true);
+        $hasChildren = !empty($item['children']);
+        ?>
+        <div class="nav__item">
+          <a class="nav__link<?php echo $isActive ? ' is-active' : ''; ?>" href="<?php echo e($item['href']); ?>"<?php echo $hasChildren ? ' aria-haspopup="true"' : ''; ?>>
+            <?php echo e($item['label']); ?>
+            <?php if ($hasChildren): ?><?php echo icon('chevron-down'); ?><?php endif; ?>
+          </a>
+          <?php if ($hasChildren): ?>
+            <ul class="nav__dropdown">
+              <?php foreach ($item['children'] as $child): ?>
+                <li>
+                  <a href="<?php echo e($child['href']); ?>">
+                    <strong><?php echo e($child['label']); ?></strong>
+                    <?php if (!empty($child['desc'])): ?><span><?php echo e($child['desc']); ?></span><?php endif; ?>
+                  </a>
                 </li>
-	        	<li class="nav-item"><a href="infrastructure.php" class="nav-link" style="background-color: rgba(255,255,0,0.3);">Infrastructure</a></li>
-                <li class="nav-item"><a href="admission.php" class="nav-link" style="background-color: rgba(0,255,0,0.3);">Admission</a></li>
-                <li class="dropdown nav-item">
-                    <a href="#" data-toggle="dropdown" class="dropdown-toggle nav-link pl-0" style="background-color: rgba(0,0,255,0.3);">General Info</a>
-                    <ul class="dropdown-menu">
-                        <li class="nav-item"><a href="school-particulars.php">School Particulars</a></li>
-                        <li class="nav-item"><a href="school-managing-committee.php">School Managing Committee</a></li>
-                        <li class="nav-item"><a href="cash.php">Committee For Anti Sexual Harrasment</a></li>
-                        <li class="nav-item"><a href="transport.php">Transport Commettee</a></li>
-                        <li class="nav-item"><a href="pta.php">Parents Teacher Association</a></li>
-                        <li class="nav-item"><a href="staff-list.php">Staff List</a></li>
-                        <li class="nav-item"><a href="tc-leave-record.php">Tc Leave Record</a></li>
-                        <li class="nav-item"><a href="mandatory-disclosures.php">Mandatory Disclosures</a></li>
-                        <li class="nav-item"><a href="fees-structure.php">School Fees Structure</a></li>                 
-                    </ul>
-                </li>
-	        	<li class="nav-item"><a href="gallery.php" class="nav-link" style="background-color: rgba(39,0,51,0.3);">Gallery</a></li>	        	
-	            <li class="nav-item"><a href="contact.php" class="nav-link" style="background-color: rgba(139,0,255,0.3);">Contact</a></li>
-	        </ul>
-	      </div>
-	    </div>
-	  </nav>
-    <!-- END nav -->
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+        </div>
+      <?php endforeach; ?>
+    </nav>
+
+    <div class="header__actions">
+      <a class="btn btn--outline btn--sm header__cta" href="contact.php"><?php echo icon('message'); ?><span>Enquire</span></a>
+      <a class="btn btn--accent btn--sm header__cta" href="online-reg.php"><?php echo icon('edit'); ?><span>Apply Online</span></a>
+      <button class="menu-toggle" type="button" data-nav-open aria-label="Open menu" aria-controls="mobileDrawer" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer-backdrop" data-nav-close hidden></div>
+<aside class="drawer" id="mobileDrawer" aria-label="Mobile menu" aria-hidden="true">
+  <div class="drawer__head">
+    <a class="brand" href="index.php">
+      <img class="brand__logo" src="<?php echo e($logo); ?>" alt="" width="46" height="46" style="width:46px;height:46px">
+      <span class="brand__name" style="font-size:1rem"><?php echo e($brandName); ?></span>
+    </a>
+    <button class="drawer__close" type="button" data-nav-close aria-label="Close menu"><?php echo icon('close'); ?></button>
+  </div>
+  <ul class="drawer__nav">
+    <?php foreach (kjps_menu() as $index => $item): ?>
+      <?php
+      $isActive = in_array($currentPage, $item['match'] ?? array(), true);
+      $hasChildren = !empty($item['children']);
+      ?>
+      <li>
+        <?php if ($hasChildren): ?>
+          <a href="#" class="drawer-toggle" data-sub="sub-<?php echo (int) $index; ?>">
+            <?php echo e($item['label']); ?>
+            <span class="drawer-toggle-sub" aria-hidden="true"><?php echo icon('chevron-down'); ?></span>
+          </a>
+          <ul class="drawer__sub" id="sub-<?php echo (int) $index; ?>">
+            <?php foreach ($item['children'] as $child): ?>
+              <li><a href="<?php echo e($child['href']); ?>"><?php echo e($child['label']); ?></a></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php else: ?>
+          <a class="<?php echo $isActive ? 'is-active' : ''; ?>" href="<?php echo e($item['href']); ?>"><?php echo e($item['label']); ?> <?php echo icon('chevron-right'); ?></a>
+        <?php endif; ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+  <div class="drawer__foot">
+    <a class="btn btn--accent btn--block" href="online-reg.php"><?php echo icon('edit'); ?>Apply Online</a>
+    <button class="btn btn--outline btn--block" type="button" data-pwa-install hidden><?php echo icon('smartphone'); ?>Install app</button>
+    <div class="drawer__contact">
+      <?php if ($phone): ?><a href="<?php echo e(telephone_href($phone)); ?>"><?php echo icon('phone'); ?><?php echo e($phone); ?></a><?php endif; ?>
+      <a href="mailto:<?php echo e($email); ?>"><?php echo icon('mail'); ?><?php echo e($email); ?></a>
+      <span style="display:flex;gap:.55rem"><?php echo icon('map-pin'); ?><span><?php echo e($address); ?></span></span>
+    </div>
+  </div>
+</aside>
+
+<nav class="bottom-nav" aria-label="Quick navigation">
+  <a class="bottom-nav__item<?php echo $currentPage === 'index.php' ? ' is-active' : ''; ?>" href="index.php">
+    <?php echo icon('home'); ?><span>Home</span>
+  </a>
+  <a class="bottom-nav__item<?php echo in_array($currentPage, array('our-founder.php', 'kjohn-aims.php', 'principal.php', 'mes.php'), true) ? ' is-active' : ''; ?>" href="our-founder.php">
+    <?php echo icon('info'); ?><span>About</span>
+  </a>
+  <a class="bottom-nav__item bottom-nav__item--cta" href="online-reg.php">
+    <?php echo icon('edit'); ?><span>Apply</span>
+  </a>
+  <a class="bottom-nav__item<?php echo $currentPage === 'gallery.php' ? ' is-active' : ''; ?>" href="gallery.php">
+    <?php echo icon('camera'); ?><span>Gallery</span>
+  </a>
+  <button class="bottom-nav__item" type="button" data-nav-open aria-label="Open menu">
+    <?php echo icon('grid'); ?><span>Menu</span>
+  </button>
+</nav>
+
+<main id="main">

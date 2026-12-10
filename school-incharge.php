@@ -1,79 +1,45 @@
- <?php 
+<?php
+require_once __DIR__ . '/include/config.php';
+$row = db_row("SELECT * FROM school_incharge WHERE id = 1") ?: array();
+$name = trim((string) ($row['name'] ?? ''));
+$message = trim((string) ($row['des2'] ?? ''));
+$image = media_url($row['image'] ?? '', 'school_incharge');
 
-include("header.php");    
-   
-$query1="SELECT * FROM `school_incharge`";
-$school_incharge=mysqli_query($conn, $query1);
-$row1 = mysqli_fetch_assoc($school_incharge);
-
-
-
- //echo "<pre>";
- //print_r($row2);
-
- //echo $row2 ['name'];
- //exit;
-
-
-?>   
-    <div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-      <div class="overlay"></div>
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-          <div class="col-md-8 ftco-animate text-center">
-           
-            <h1 class="mb-3 bread">School Incharge</h1>
+$page_title = 'School Incharge';
+$page_desc = 'The School Incharge at K John Public School supports students, parents and teachers every day.';
+include __DIR__ . '/header.php';
+page_hero('School Incharge', 'The first point of contact for students and families through the school day.', 'assets/img/page-hero/children.webp', array(array('label' => 'School Incharge')));
+?>
+<section class="section">
+  <div class="container">
+    <div class="profile">
+      <div class="profile__photo" data-reveal>
+        <?php if ($image && is_file(KJPS_ROOT . '/' . $image)): ?>
+          <img src="<?php echo e(img_variant($image, 760)); ?>" alt="<?php echo e($name ?: 'School Incharge'); ?>">
+        <?php else: ?>
+          <div style="aspect-ratio:4/5;display:grid;place-items:center;background:linear-gradient(160deg,var(--brand-050),#fff);color:var(--brand-500)">
+            <?php echo icon('user'); ?>
           </div>
+        <?php endif; ?>
+      </div>
+      <div data-reveal>
+        <span class="badge">School Incharge</span>
+        <h2 class="mt-2"><?php echo e($name ?: 'School Incharge, K John Public School'); ?></h2>
+        <div class="prose">
+          <?php if ($message): ?>
+            <?php echo $message; ?>
+          <?php else: ?>
+            <p>Profile details are being updated. For day-to-day matters — attendance, leave, transport or discipline — the school office will connect you with the incharge.</p>
+            <?php empty_state('Profile coming soon', 'This profile will be published shortly.'); ?>
+          <?php endif; ?>
+        </div>
+        <div class="btn-group mt-3">
+          <a class="btn" href="contact.php"><?php echo icon('message'); ?>Reach the office</a>
+          <a class="btn btn--outline" href="our-founder.php">Our founder <?php echo icon('arrow-right'); ?></a>
         </div>
       </div>
     </div>
-
-
-    
-
-    <section class="ftco-section">
-    	<div class="container">
-    		<div class="row d-flex">
-    			<div class="col-md-4 d-flex ftco-animate">
-          <div>
-              <img class="card-img" src="vice_principle_gallery/<?php echo ($row1['image']); ?>" />
-            </div>
-          </div>
-    			<div class="col-md-8 pl-md-5 ftco-animate">
-    				<h2 class="mb-4"><?php echo ($row1['name']); ?></h2>
-    				<p><?php echo ($row1['des2']); ?></p>
-    			</div>
-    		</div>
-    	</div>
-    </section>
-
-    
-
-    <?php include('footer.php'); ?>
-    
-  
-
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
-
-
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/bootstrap-datepicker.js"></script>
-  <script src="js/jquery.timepicker.min.js"></script>
-  <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-  <script src="js/google-map.js"></script>
-  <script src="js/main.js"></script>
-    
-  </body>
-</html>
+  </div>
+</section>
+<?php cta_band(); ?>
+<?php include __DIR__ . '/footer.php'; ?>
