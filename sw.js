@@ -1,5 +1,5 @@
 /* K John Public School — service worker */
-const VERSION = 'kjps-v1.0.0';
+const VERSION = 'kjps-v1.1.0';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const IMAGE_CACHE = VERSION + '-images';

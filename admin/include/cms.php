@@ -322,6 +322,7 @@ function admin_layout_end()
 </div>
 <div class="cms-overlay" data-cms-close hidden></div>
 <script src="assets/js/editor.js" defer></script>
+<script src="assets/js/crop.js" defer></script>
 <script src="assets/js/admin.js" defer></script>
 </body>
 </html>
@@ -375,18 +376,40 @@ function admin_render_fields(array $fields, array $values = array())
             case 'image':
             case 'file':
                 $accept = $type === 'image' ? 'image/*' : '.pdf,.doc,.docx';
+                $ratio = (string) ($field['ratio'] ?? '');
+                $cropW = (int) ($field['crop_width'] ?? 1920);
+                $cropH = (int) ($field['crop_height'] ?? 1080);
+                $cropAttrs = $ratio !== ''
+                    ? ' data-crop-ratio="' . e($ratio) . '" data-crop-output="' . $cropW . 'x' . $cropH .'"'
+                    : '';
+                $existingUrl = '';
+                if ($type === 'image' && $value) {
+                    $candidate = media_url($value, $field['dir'] ?? '');
+                    if ($candidate && strpos($candidate, '..') === false && is_file(KJPS_ROOT . '/' . $candidate)) {
+                        $existingUrl = '../' . ltrim($candidate, '/');
+                    }
+                }
                 echo '<div class="cms-upload">';
                 if ($value) {
                     $preview = media_url($value, $field['dir'] ?? '');
                     $previewSrc = $type === 'image' ? admin_img($value, 320, $field['dir'] ?? '') : '';
                     if ($previewSrc) {
-                        echo '<img class="cms-upload__preview" src="' . e($previewSrc) . '" alt="">';
+                        echo '<img class="cms-upload__preview" src="' . e($previewSrc) . '" alt="" data-preview>';
                     } else {
                         echo '<span class="cms-upload__file">' . icon('file') . '<span>' . e(basename((string) $value)) . '</span></span>';
                     }
                     echo '<label class="cms-checkbox"><input type="checkbox" name="' . e($name) . '__remove" value="1"><span>Remove current file</span></label>';
                 }
-                echo '<input id="' . e($id) . '" type="file" name="' . e($name) . '" accept="' . e($accept) . '" data-upload-input>';
+                echo '<input id="' . e($id) . '" type="file" name="' . e($name) . '" accept="' . e($accept) . '" data-upload-input' . $cropAttrs . '>';
+                if ($ratio !== '') {
+                    echo '<div class="cms-crop">';
+                    echo '<div class="cms-crop__meta">';
+                    echo '<strong>Recommended ' . e($field['recommended'] ?? ($cropW . ' × ' . $cropH . ' px')) . ' · ' . e($ratio) . '</strong>';
+                    echo '<span>Minimum ' . e($field['min_size'] ?? '1200 × 675 px') . '. Choose a photo, then crop it to this exact shape — optional, the website always shows the whole picture.</span>';
+                    echo '</div>';
+                    echo '<button class="cms-btn cms-btn--sm cms-btn--ghost" type="button" data-crop-open data-crop-existing="' . e($existingUrl) . '">' . icon('edit') . ($existingUrl ? 'Crop current photo' : 'Crop to ' . e($ratio)) . '</button>';
+                    echo '</div>';
+                }
                 echo '<p class="cms-hint">' . e($hint ?: ($type === 'image' ? 'JPG, PNG or WebP up to 8 MB. Large images are optimised automatically.' : 'PDF up to 12 MB.')) . '</p>';
                 echo '<input type="hidden" name="' . e($name) . '__current" value="' . e($value) . '">';
                 echo '</div>';

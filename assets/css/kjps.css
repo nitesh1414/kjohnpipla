@@ -986,30 +986,57 @@ body.nav-open .drawer {
 .hero {
   position: relative;
   color: #fff;
-  background: var(--brand-900);
+  background: linear-gradient(160deg, #120d2b, var(--brand-900));
   overflow: hidden;
   isolation: isolate;
 }
 
 .hero__slides {
   position: relative;
-  min-height: clamp(520px, 74vh, 760px);
+  min-height: clamp(580px, 68vh, 720px);
 }
 
 .hero__slide {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 1s var(--ease);
-  background-size: cover;
-  background-position: center;
-  display: grid;
+  visibility: hidden;
+  transition: opacity 0.9s var(--ease), visibility 0.9s var(--ease);
+  display: flex;
   align-items: center;
+  overflow: hidden;
   z-index: 0;
 }
 
 .hero__slide.is-active {
   opacity: 1;
+  visibility: visible;
+  z-index: 1;
+}
+
+/* The photograph sits in its own panel and is never cropped: the panel is
+   filled with a blurred copy of the same photo, the original is contained. */
+.hero__bg {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 46%;
+  right: -10%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(30px) saturate(1.1) brightness(0.52);
+  transform: scale(1.05);
+  z-index: 0;
+}
+
+.hero__photo {
+  position: absolute;
+  left: 46%;
+  top: 0;
+  width: 54%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
   z-index: 1;
 }
 
@@ -1017,21 +1044,30 @@ body.nav-open .drawer {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, rgba(15, 9, 42, 0.92) 0%, rgba(23, 15, 61, 0.78) 42%, rgba(23, 15, 61, 0.28) 100%);
+  z-index: 2;
+  background: linear-gradient(90deg, #120d2b 0%, #171034 40%, rgba(23, 16, 52, 0.78) 50%, rgba(23, 16, 52, 0) 66%);
 }
 
 .hero__slide::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 45%;
-  background: linear-gradient(to top, rgba(15, 9, 42, 0.75), transparent);
+  height: 30%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to top, #120d2b 2%, rgba(18, 13, 43, 0.72) 32%, rgba(18, 13, 43, 0) 100%);
+}
+
+.hero__slide > .container {
+  position: relative;
+  z-index: 3;
+  padding-right: min(54%, 720px);
 }
 
 .hero__body {
   position: relative;
   z-index: 2;
-  padding-block: clamp(4rem, 9vw, 7rem);
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
   max-width: 720px;
 }
 
@@ -1071,7 +1107,7 @@ body.nav-open .drawer {
 
 .hero h1 {
   color: #fff;
-  font-size: clamp(2.3rem, 5.4vw, 4.15rem);
+  font-size: clamp(2.2rem, 4.8vw, 3.7rem);
   line-height: 1.06;
   margin-bottom: 1.1rem;
   max-width: 18ch;
@@ -1094,7 +1130,12 @@ body.nav-open .drawer {
   display: flex;
   flex-wrap: wrap;
   gap: 0.8rem;
-  margin-bottom: 2.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.hero__actions .btn {
+  flex: 1 1 auto;
+  justify-content: center;
 }
 
 .hero__highlights {
@@ -1394,7 +1435,7 @@ body.nav-open .drawer {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
-  margin-top: calc(-1 * clamp(2.5rem, 5vw, 4rem));
+  margin-top: 1.5rem;
   position: relative;
   z-index: 4;
 }
@@ -3126,6 +3167,38 @@ fieldset {
   }
 }
 
+@media (max-width: 1180px) {
+  /* The split hero needs compact copy on narrower desktops. */
+  .hero__slides {
+    min-height: 500px;
+  }
+
+  .hero__body {
+    padding-block: 1.6rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    max-width: 20ch;
+  }
+
+  .hero__lead {
+    font-size: 0.96rem;
+  }
+
+  .hero__highlights {
+    display: none;
+  }
+
+  .hero__actions {
+    gap: 0.6rem;
+  }
+
+  .hero__actions .btn {
+    padding-inline: 1.1rem;
+  }
+}
+
 @media (max-width: 1080px) {
   .header__actions .btn--accent {
     display: none;
@@ -3143,6 +3216,65 @@ fieldset {
 @media (max-width: 920px) {
   :root {
     --header-h: 74px;
+  }
+
+  /* Tablets and phones: the slide becomes a stacked card — the photograph is
+     shown in full at its natural ratio, with the copy underneath. */
+  .hero {
+    background: linear-gradient(165deg, #120d2b, #241a54 60%, #2c2063);
+  }
+
+  .hero__slides {
+    min-height: 0;
+  }
+
+  .hero__slide {
+    position: relative;
+    inset: auto;
+    display: none;
+    opacity: 1;
+    visibility: visible;
+    flex-direction: column;
+  }
+
+  .hero__slide.is-active {
+    display: flex;
+    animation: hero-slide-in 0.5s var(--ease) both;
+  }
+
+  .hero__bg {
+    display: none;
+  }
+
+  .hero__photo {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    min-height: 210px;
+    max-height: 62vh;
+    background: #120d2b;
+  }
+
+  .hero__slide::before,
+  .hero__slide::after {
+    display: none;
+  }
+
+  .hero__slide > .container {
+    padding-right: var(--gutter);
+  }
+
+  .hero__body {
+    max-width: 100%;
+    padding-block: 1.8rem 2.2rem;
+  }
+
+  /* The fixed bottom bar covers the hero dots on tablets and phones, and the
+     slides rotate on their own, so the controls stay desktop-only. */
+  .hero__ui {
+    display: none;
   }
 
   .nav,
@@ -3224,9 +3356,6 @@ fieldset {
     aspect-ratio: 16 / 9;
   }
 
-  .hero__ui {
-    display: none;
-  }
 
   .fab-stack {
     bottom: calc(78px + env(safe-area-inset-bottom));
@@ -3288,13 +3417,6 @@ fieldset {
     letter-spacing: 0.12em;
   }
 
-  .hero__slides {
-    min-height: 560px;
-  }
-
-  .hero__body {
-    padding-block: 3rem 4.5rem;
-  }
 
   .hero__actions .btn {
     flex: 1 1 auto;
@@ -3317,7 +3439,7 @@ fieldset {
   }
 
   .quicklinks {
-    margin-top: -1.5rem;
+    margin-top: 0.9rem;
   }
 
   .section {
@@ -3530,4 +3652,15 @@ fieldset {
 
 .search-field input {
   padding-left: 2.4rem;
+}
+
+@keyframes hero-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

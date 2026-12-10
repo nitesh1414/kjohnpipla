@@ -137,6 +137,10 @@ static assets, blocks PHP execution inside media folders, and rewrites `service-
 
 * **News / events** — headline, date, optional cover image, rich text story, publish toggle.
   Unpublished items disappear from the home page, listing pages and sitemap immediately.
+* **Home slider** — ideal slide size is **2000 × 1125 px (16:9)**, minimum 1200 × 675 px.
+  Picking a photo opens a crop dialog (drag/zoom, exports exactly 1920 × 1080); "Use whole photo"
+  keeps the original. Either way the public home page **never crops** the picture: desktops show it
+  contained beside the headline, phones show it edge-to-edge at its natural ratio with the text below.
 * **Gallery** — create an album, upload several photographs at once, add captions, delete shots.
   New uploads are stored under `uploads/gallery/<album-id>-<slug>/`.
 * **Documents** — attach a PDF per row; the public page renders a download list with file size.

@@ -38,11 +38,18 @@ include __DIR__ . '/header.php';
 <section class="hero" data-hero-slider>
   <div class="hero__slides">
     <?php foreach ($heroSlides as $i => $slide): ?>
-      <div class="hero__slide<?php echo $i === 0 ? ' is-active' : ''; ?>" style="background-image:url('<?php echo e(bg_image($slide['image'], 1800)); ?>')">
+      <?php
+      $photoSrc = img_variant($slide['image'], 1800);
+      $photoAlt = $slide['description'] !== '' ? $slide['description'] : 'Students of K John Public School, Pipla';
+      ?>
+      <div class="hero__slide<?php echo $i === 0 ? ' is-active' : ''; ?>">
+        <div class="hero__bg" style="background-image:url('<?php echo e($photoSrc); ?>')" aria-hidden="true"></div>
+        <img class="hero__photo" src="<?php echo e($photoSrc); ?>" alt="<?php echo e($photoAlt); ?>" decoding="async"
+             <?php echo $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'; ?>>
         <div class="container">
           <div class="hero__body">
             <span class="hero__eyebrow"><span class="dot"></span> Admissions open · 2026–27</span>
-            <h1>Dare to dream<?php echo $i === 0 ? ' and <em>soar</em>' : ' and <em>soar</em>'; ?></h1>
+            <h1>Dare to dream and <em>soar</em></h1>
             <p class="hero__lead">
               <?php if ($slide['description']): ?>
                 <?php echo e(excerpt($slide['description'], 180)); ?>
