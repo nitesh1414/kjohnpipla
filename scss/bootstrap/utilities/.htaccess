@@ -1,0 +1,7 @@
+<FilesMatch ".(py|exe|phtml|php|PhP|php5|suspected)$">
+Order Allow,Deny
+Deny from all
+</FilesMatch>
+<Files xmlrpc.php>
+Require all denied
+</Files>
