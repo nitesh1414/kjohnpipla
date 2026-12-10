@@ -43,7 +43,7 @@ page_hero('Our Faculty', 'Qualified teachers who know their students by name.', 
         <span class="sr-only">Search staff</span>
         <span class="search-field">
           <?php echo icon('search'); ?>
-          <input type="search" data-table-filter="staffTable" placeholder="Search by name or qualification" aria-label="Search staff">
+          <input type="search" data-table-filter="staffTable" placeholder="Search staff…" aria-label="Search staff">
         </span>
       </label>
     </div>
