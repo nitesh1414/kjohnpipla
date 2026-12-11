@@ -217,7 +217,7 @@ function admin_layout_start($title, $activeHref = '', array $options = array())
   <meta name="theme-color" content="#171034">
   <title><?php echo e($title); ?> · KJPS CMS</title>
   <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32">
-  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=<?php echo e((string) (@filemtime(__DIR__ . '/../assets/css/admin.css') ?: 1)); ?>">
 </head>
 <body class="cms">
 <?php include __DIR__ . '/../include/sprite.php'; ?>

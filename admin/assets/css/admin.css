@@ -324,14 +324,28 @@ svg.icon {
   border-radius: 50%;
   background: linear-gradient(140deg, var(--accent), #d96a08);
   color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+  text-align: center;
   font-weight: 700;
   font-size: 0.95rem;
   border: 0;
   cursor: pointer;
   flex: none;
+}
+
+/* List rows: the letter badge must stay centred, not inherit the block
+   styling used for the name/meta column beside it. */
+.cms-table__title .cms-avatar {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
 }
 
 .cms-user__meta strong {
