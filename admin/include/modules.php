@@ -26,7 +26,7 @@ function admin_modules()
             'order' => 'sort_order ASC, id ASC',
             'columns' => array('img_path' => 'Image', 'description' => 'Caption', 'sort_order' => 'Order', 'is_active' => 'Live'),
             'search' => array('img_path', 'description'),
-            'help' => 'Slides appear on the home page. The full photo is always visible — on phones it is shown edge-to-edge with the text underneath. Ideal slide size: 2000 × 1125 px (16:9).',
+            'help' => 'Every slide marked “Published” appears in the home page slider, in the order below. The full photo is always visible — on phones it is shown edge-to-edge with the text underneath. Ideal slide size: 2000 × 1125 px (16:9).',
             'fields' => array(
                 'img_path' => array(
                     'label' => 'Slide image',

@@ -103,6 +103,8 @@
         dot.classList.toggle('is-active', i === index);
         dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
       });
+      var current = $('[data-hero-current]', hero);
+      if (current) current.textContent = String(index + 1);
     };
 
     var start = function () {

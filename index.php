@@ -3,9 +3,9 @@ require_once __DIR__ . '/include/config.php';
 
 $home = db_row("SELECT * FROM home1 WHERE id = 1") ?: array();
 $offer = db_row("SELECT * FROM offer ORDER BY id ASC LIMIT 1") ?: array();
-$slides = db_all("SELECT * FROM home_slider WHERE is_active = 1 ORDER BY sort_order ASC, id ASC LIMIT 5");
+$slides = db_all("SELECT * FROM home_slider WHERE is_active = 1 AND img_path <> '' ORDER BY sort_order ASC, id ASC");
 if (!$slides) {
-    $slides = db_all("SELECT * FROM home_slider ORDER BY id ASC LIMIT 5");
+    $slides = db_all("SELECT * FROM home_slider ORDER BY id ASC");
 }
 $stats = site();
 $news = latest_news(3);
@@ -81,6 +81,7 @@ include __DIR__ . '/header.php';
         <?php endforeach; ?>
       </div>
       <button class="hero__arrow hero__arrow--next" type="button" aria-label="Next slide"><?php echo icon('chevron-right'); ?></button>
+      <span class="hero__count" aria-hidden="true"><b data-hero-current>1</b> / <?php echo count($heroSlides); ?></span>
     </div>
   <?php endif; ?>
 </section>

@@ -8,10 +8,11 @@ ALTER TABLE `home_slider` ADD COLUMN `sort_order` INT NOT NULL DEFAULT 0;
 ALTER TABLE `home_slider` ADD COLUMN `is_active` TINYINT(1) NOT NULL DEFAULT 1;
 UPDATE `home_slider` SET `sort_order` = `id`;
 
--- Photographs work far better than collages in a full-bleed hero. The collage
--- uploads stay in the media library (is_active = 0) and can be switched back on
--- from the CMS at any time.
-UPDATE `home_slider` SET `is_active` = 0
+-- Every uploaded slide is shown on the home page. The curated photographs keep
+-- the first positions; older collage/presentation uploads follow them so the
+-- first impression stays strong. Editors can hide any slide from the CMS.
+UPDATE `home_slider` SET `is_active` = 1;
+UPDATE `home_slider` SET `is_active` = 1, `sort_order` = 100 + `id`
  WHERE `img_path` LIKE 'MixCollage%'
     OR `img_path` LIKE 'Presentation%'
     OR `img_path` LIKE 'PRE%'

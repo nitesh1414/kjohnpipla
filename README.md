@@ -128,6 +128,14 @@ verbose PHP errors. Delete that file (or set `KJPS_DB_DRIVER=mysql`) to use MySQ
    flags, `messages`, `activity_log`, `site_theme` (the colour palette), login roles/password
    hashes, indexes, and the friendly name for the legacy admin account. The site also creates
    `site_theme` automatically the first time a theme is saved from the admin panel.
+
+   Upgrading a site that already ran an earlier version of this migration? Re-publish the slides
+   that build hid, so every uploaded image shows again:
+
+   ```sql
+   UPDATE home_slider SET is_active = 1;
+   ```
+
 4. Set the database credentials with environment variables (`KJPS_DB_HOST`, `KJPS_DB_USER`,
    `KJPS_DB_PASS`, `KJPS_DB_NAME`, `KJPS_DB_PORT`) or edit `include/config.php`.
 5. Sign in at `/admin/` with the existing account (`adminkjps`). The first successful sign-in
@@ -151,6 +159,8 @@ static assets, blocks PHP execution inside media folders, and rewrites `service-
   Picking a photo opens a crop dialog (drag/zoom, exports exactly 1920 × 1080); "Use whole photo"
   keeps the original. Either way the public home page **never crops** the picture: desktops show it
   contained beside the headline, phones show it edge-to-edge at its natural ratio with the text below.
+  **Every published slide is shown** (no cap on the number of slides); the order column sets the
+  running order and the arrows/dots/counter sit in a bar underneath the photographs.
 * **Gallery** — create an album, upload several photographs at once, add captions, delete shots.
   New uploads are stored under `uploads/gallery/<album-id>-<slug>/`.
 * **Documents** — attach a PDF per row; the public page renders a download list with file size.

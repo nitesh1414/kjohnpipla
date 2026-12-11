@@ -1166,13 +1166,27 @@ body.nav-open .drawer {
 }
 
 .hero__ui {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  right: var(--gutter);
-  bottom: 9.5rem;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0 var(--gutter) clamp(1.1rem, 2vw, 1.6rem);
+  margin-top: -0.35rem;
+}
+
+.hero__count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.62);
+  margin-left: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__count b {
+  color: #fff;
 }
 
 .hero__dots {
@@ -3284,13 +3298,37 @@ fieldset {
 
   .hero__body {
     max-width: 100%;
-    padding-block: 1.8rem 2.2rem;
+    padding-block: 1.8rem 1.5rem;
   }
 
-  /* The fixed bottom bar covers the hero dots on tablets and phones, and the
-     slides rotate on their own, so the controls stay desktop-only. */
   .hero__ui {
+    gap: 0.55rem;
+    /* nudge the row left so the arrows clear the floating WhatsApp button */
+    padding: 0 calc(var(--gutter) + 3rem) 1.4rem var(--gutter);
+    margin-top: 0;
+  }
+
+  .hero__count {
     display: none;
+  }
+
+  .hero__arrow {
+    width: 38px;
+    height: 38px;
+  }
+
+  .hero__dots {
+    gap: 0.32rem;
+    padding: 0.42rem 0.55rem;
+  }
+
+  .hero__dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .hero__dot.is-active {
+    width: 18px;
   }
 
   .nav,
