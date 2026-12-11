@@ -2209,6 +2209,11 @@ body.cms-nav-open .cms-overlay {
 }
 
 /* ---------- Theme picker ---------- */
+.cms-theme-intro > div {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
 .cms-theme-intro {
   display: flex;
   align-items: flex-start;
@@ -2531,4 +2536,70 @@ body.cms-nav-open .cms-overlay {
   .cms-theme-preview__photo {
     display: none;
   }
+}
+
+/* ---------- Admissions session ---------- */
+.cms-year-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.cms-chip {
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft, #3c3950);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.cms-chip:hover {
+  border-color: var(--brand-400, #8a7ce0);
+  background: var(--brand-050, #f4f1ff);
+}
+
+.cms-chip.is-active {
+  border-color: var(--brand-600, #4a3aa8);
+  background: var(--brand-600, #4a3aa8);
+  color: #fff;
+}
+
+.cms-year-preview {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.35rem 0 1rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfaff;
+}
+
+.cms-year-preview__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.86rem;
+}
+
+.cms-year-preview__row:last-child {
+  border-bottom: 0;
+}
+
+.cms-year-preview__row span {
+  color: var(--muted, #6f6b85);
+}
+
+.cms-year-preview__row b {
+  color: var(--ink, #171327);
+  font-weight: 700;
 }

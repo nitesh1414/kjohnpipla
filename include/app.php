@@ -9,6 +9,7 @@ if (defined('KJPS_APP_LOADED')) {
 define('KJPS_APP_LOADED', true);
 
 require_once __DIR__ . '/media.php';
+require_once __DIR__ . '/admissions.php';
 
 /** HTML-escape any value for safe output. */
 function e($value)
@@ -381,7 +382,7 @@ function cta_band($heading = 'Ready to take the next step?', $text = 'Our admiss
 {
     echo '<section class="section section--tight"><div class="container"><div class="cta-band" data-reveal>';
     echo '<div class="cta-band__inner"><div>';
-    echo '<span class="eyebrow" style="color:var(--accent-400)">Admissions 2026–27</span>';
+    echo '<span class="eyebrow" style="color:var(--accent-400)">Admissions ' . e(admission_year()) . '</span>';
     echo '<h2>' . e($heading) . '</h2><p>' . e($text) . '</p>';
     echo '</div><div class="btn-group">';
     echo '<a class="btn btn--white btn--lg" href="' . e($primaryHref) . '">' . icon('edit') . e($primary) . '</a>';

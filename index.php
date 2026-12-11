@@ -48,7 +48,7 @@ include __DIR__ . '/header.php';
              <?php echo $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'; ?>>
         <div class="container">
           <div class="hero__body">
-            <span class="hero__eyebrow"><span class="dot"></span> Admissions open · 2026–27</span>
+            <span class="hero__eyebrow"><span class="dot"></span> Admissions open · <?php echo e(admission_year()); ?></span>
             <h1>Dare to dream and <em>soar</em></h1>
             <p class="hero__lead">
               <?php if ($slide['description']): ?>
@@ -92,7 +92,7 @@ include __DIR__ . '/header.php';
       <span class="quicklink__icon"><?php echo icon('clipboard'); ?></span>
       <span>
         <span class="quicklink__label">Admissions</span>
-        <span class="quicklink__desc">Open for 2026–27 · apply online</span>
+        <span class="quicklink__desc">Open for <?php echo e(admission_year()); ?> · apply online</span>
       </span>
       <span class="quicklink__arrow"><?php echo icon('arrow-right'); ?></span>
     </a>
@@ -251,7 +251,7 @@ include __DIR__ . '/header.php';
       <div class="grid-3">
         <article class="card card--pad" data-reveal>
           <span class="badge badge--accent">Admissions</span>
-          <h3 class="mt-2">Registration open for 2026–27</h3>
+          <h3 class="mt-2">Registration open for <?php echo e(admission_year()); ?></h3>
           <p class="muted">Applications are invited for Nursery to Class XII. Submit the online enquiry form and our team will call you back.</p>
           <a class="link-arrow" href="online-reg.php">Apply online <?php echo icon('arrow-right'); ?></a>
         </article>
@@ -276,7 +276,7 @@ include __DIR__ . '/header.php';
   <div class="container split split--reverse">
     <div class="split__media" data-reveal>
       <div class="card card--pad" style="background:linear-gradient(150deg,#fff,#f7f4ff);border:1px solid var(--line)">
-        <span class="eyebrow">Admission 2026–27</span>
+        <span class="eyebrow">Admission <?php echo e(admission_year()); ?></span>
         <h2 style="font-size:clamp(1.5rem,2.6vw,2rem)">Three simple steps to join KJPS</h2>
         <ol class="stack" style="list-style:none;padding:0;margin:1.25rem 0 0;gap:1.1rem">
           <li style="display:flex;gap:.9rem">
@@ -386,7 +386,7 @@ include __DIR__ . '/header.php';
     <div class="cta-band" data-reveal>
       <div class="cta-band__inner">
         <div>
-          <span class="eyebrow" style="color:var(--accent-400)">Admissions 2026–27</span>
+          <span class="eyebrow" style="color:var(--accent-400)">Admissions <?php echo e(admission_year()); ?></span>
           <h2>Come see what your child could become</h2>
           <p>Speak with our admission team, tour the campus and ask us anything — we are happy to help.</p>
         </div>

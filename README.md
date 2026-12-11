@@ -48,6 +48,11 @@ From 1100px up the layout is full-bleed: the 100px logo and menu span the whole 
 section's content fills the available width (gutters only) instead of sitting in a fixed column;
 long-form prose still uses a readable narrow measure.
 
+The admissions session follows the same pattern: `include/admissions.php` reads
+`admission_settings` (falling back to the session that starts this academic year) and exposes
+`admission_year()` / `admission_registration_year()`, so every page and every application stores
+one consistent year.
+
 ### Progressive web app
 | File | Purpose |
 | --- | --- |
@@ -71,7 +76,7 @@ A single design system in `admin/assets/css/admin.css`, with no third-party admi
 | `documents.php` | Hub for mandatory disclosures, fee documents and TC PDFs |
 | `applications.php` | Admission enquiry inbox with filters, detail view, follow-up status/notes and CSV export |
 | `messages.php` | Contact-form inbox with read/replied/archived states |
-| `settings.php` | School details, contact information, logo, statistics, home page copy, “why choose us” |
+| `settings.php` | School details, contact information, logo, statistics, home page copy, “why choose us”, colours & theme, admissions session |
 | `users.php` | Accounts and roles (administrator / editor), password change |
 | `activity.php` | Audit trail of CMS actions |
 
@@ -125,9 +130,10 @@ verbose PHP errors. Delete that file (or set `KJPS_DB_DRIVER=mysql`) to use MySQ
    ```
 
    The migration is idempotent where MySQL allows it and adds: slider visibility/order, publish
-   flags, `messages`, `activity_log`, `site_theme` (the colour palette), login roles/password
-   hashes, indexes, and the friendly name for the legacy admin account. The site also creates
-   `site_theme` automatically the first time a theme is saved from the admin panel.
+   flags, `messages`, `activity_log`, `site_theme` (the colour palette), `admission_settings`
+   (the academic year admissions are open for), login roles/password hashes, indexes, and the
+   friendly name for the legacy admin account. The site also creates `site_theme` and
+   `admission_settings` automatically the first time they are saved from the admin panel.
 
    Upgrading a site that already ran an earlier version of this migration? Re-publish the slides
    that build hid, so every uploaded image shows again:
@@ -168,6 +174,11 @@ static assets, blocks PHP execution inside media folders, and rewrites `service-
   Pasted content from Word/Google Docs is cleaned before saving.
 * **Settings** — school name, address, phone numbers, email, map embed URL, logo, statistics and
   the home page copy. These values feed the header, footer, contact page and metadata.
+* **Admissions session** — the academic year admissions are open for, e.g. **2026–27**. Saving it
+  updates the home hero, quick links, admission and fee pages, footer and every call-to-action,
+  and stamps that year (stored as `26-27`) on each new online application as its registration
+  year. Older applications keep the year they were submitted with; the panel shows a live preview
+  of the labels and the registration code before you save.
 * **Colours & theme** — six ready-made palettes (Royal indigo, Forest & gold, Ocean blue,
   Maroon & marigold, Graphite & copper, Teal & coral) plus custom primary/accent hex colours, with
   a live preview of the header and hero. Saving repaints the whole public site instantly; the

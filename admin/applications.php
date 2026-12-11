@@ -85,7 +85,7 @@ if ($id) {
       </div>
       <div class="cms-stat">
         <div class="cms-stat__label">Registration year</div>
-        <div class="cms-stat__value" style="font-size:1.1rem;"><?php echo e($application['regyear'] ?: '—'); ?></div>
+        <div class="cms-stat__value" style="font-size:1.1rem;"><?php echo e($application['regyear'] ? admission_year_display($application['regyear']) : '—'); ?></div>
       </div>
     </div>
 
@@ -96,6 +96,7 @@ if ($id) {
           <div class="record">
             <?php foreach ($fields as $label => $column): ?>
               <?php $value = trim((string) ($application[$column] ?? '')); ?>
+              <?php if ($column === 'regyear' && $value !== '') { $value = admission_year_display($value); } ?>
               <div class="record__item">
                 <span><?php echo e($label); ?></span>
                 <strong><?php echo $value !== '' ? nl2br(e($value)) : '—'; ?></strong>

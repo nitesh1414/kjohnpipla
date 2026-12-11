@@ -2433,6 +2433,33 @@ body.nav-open .drawer {
   gap: 1.1rem;
 }
 
+/* Academic session callout above the registration form */
+.session-note {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: start;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-500);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, #fff, var(--brand-050));
+}
+
+.session-note .badge {
+  letter-spacing: 0.04em;
+}
+
+.session-note p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.session-note strong {
+  color: var(--brand-700);
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -62,16 +62,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         $row = db_query(
             "INSERT INTO tbl_onlinereg (intname, moe, studentname, gender, fathername, fatherq, fathero, mothername, motherq, mothero, dob, class, psname, psaddr, reason, ctnno, wctno, emailid, addr1, addr2, bstop, quries, status, remark, regyear, dor)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 'no remark', '26-27', ?)",
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 'no remark', ?, ?)",
             array(
                 $old['intname'], $old['moe'], $old['studentname'], $old['gender'], $old['fathername'], $old['fatherq'], $old['fathero'],
                 $old['mothername'], $old['motherq'], $old['mothero'], $old['dob'] !== '' ? $old['dob'] : null, $old['aclass'], $old['psname'], $old['psaddr'],
                 $old['reason'], $old['ctno'], $old['whatsappno'], $old['emailid'], $old['addr1'], $old['addr2'], $old['bstop'],
-                $old['queries'], date('Y-m-d H:i:s'),
+                $old['queries'], admission_registration_year(), date('Y-m-d H:i:s'),
             )
         );
         if ($row !== false) {
             $_SESSION['last_registration'] = time();
+            $_SESSION['registration_year'] = admission_year();
             $reference = $row->insert_id;
             flash('registration', 'Application received. Our admission team will contact you within two working days.');
             redirect('online-reg.php?ref=' . (int) $reference);
@@ -86,9 +87,10 @@ if (!$reference && get_param('ref') !== '') {
 }
 
 $page_title = 'Online Registration';
-$page_desc = 'Register online for admission to K John Public School, Pipla (Nursery to Class XII) for the 2026–27 session.';
+$page_desc = 'Register online for admission to K John Public School, Pipla (Nursery to Class XII) for the ' . admission_year() . ' session.';
+$registeredYear = $_SESSION['registration_year'] ?? admission_year();
 include __DIR__ . '/header.php';
-page_hero('Online Registration', 'Admission enquiry form for the 2026–27 session · Nursery to Class XII.', 'assets/img/page-hero/children.webp', array(array('label' => 'Admissions', 'href' => 'admission.php'), array('label' => 'Online Registration')));
+page_hero('Online Registration', 'Admission enquiry form for the ' . admission_year() . ' session · Nursery to Class XII.', 'assets/img/page-hero/children.webp', array(array('label' => 'Admissions', 'href' => 'admission.php'), array('label' => 'Online Registration')));
 ?>
 <section class="section">
   <div class="container">
@@ -97,6 +99,7 @@ page_hero('Online Registration', 'Admission enquiry form for the 2026–27 sessi
         <span class="feature__icon" style="margin:0 auto 1rem"><?php echo icon('check-circle'); ?></span>
         <h2 style="font-size:1.8rem">Application received</h2>
         <p class="lead"><?php echo e($success); ?></p>
+        <p class="muted">Registered for the <strong><?php echo e($registeredYear); ?></strong> academic session.</p>
         <?php if ($reference): ?>
           <p class="muted">Your reference number is <strong>#<?php echo (int) $reference; ?></strong>. Please quote it in any follow-up call.</p>
         <?php endif; ?>
@@ -111,6 +114,11 @@ page_hero('Online Registration', 'Admission enquiry form for the 2026–27 sessi
           <?php if ($errors): ?>
             <div class="alert alert--error"><?php echo icon('alert'); ?><span><?php echo e(implode(' ', $errors)); ?></span></div>
           <?php endif; ?>
+
+          <div class="session-note" data-reveal>
+            <span class="badge badge--accent">Session <?php echo e(admission_year()); ?></span>
+            <p>This application will be registered for the <strong><?php echo e(admission_year()); ?></strong> academic year. It takes about five minutes — have the student's details and a contact number ready.</p>
+          </div>
 
           <form class="form" method="post" action="online-reg.php" data-validate>
             <?php echo csrf_field(); ?>

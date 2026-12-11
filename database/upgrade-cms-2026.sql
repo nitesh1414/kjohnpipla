@@ -84,3 +84,15 @@ CREATE TABLE IF NOT EXISTS `site_theme` (
   `accent_color` VARCHAR(16) NOT NULL,
   `updated_at` VARCHAR(32) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Academic year admissions are open for. Printed across the admission pages and
+-- stored as `regyear` on every online application. Change it in
+-- Admin → Settings → Admissions.
+CREATE TABLE IF NOT EXISTS `admission_settings` (
+  `id` INT NOT NULL PRIMARY KEY,
+  `academic_year` VARCHAR(20) NOT NULL,
+  `updated_at` VARCHAR(32) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `admission_settings` (`id`, `academic_year`, `updated_at`) VALUES (1, '2026–27', '')
+  ON DUPLICATE KEY UPDATE `id` = `id`;

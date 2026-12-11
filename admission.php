@@ -4,10 +4,11 @@ $row = db_row("SELECT * FROM admission WHERE id = 1") ?: array();
 $brochure = trim((string) ($row['pdf'] ?? ''));
 $brochureHref = $brochure ? media_url($brochure, 'admission_pdf') : '';
 
-$page_title = 'Admissions 2026–27';
+$sessionYear = admission_year();
+$page_title = 'Admissions ' . $sessionYear;
 $page_desc = 'Admission procedure, eligibility and online registration for Nursery to Class XII at K John Public School, Pipla Nagpur.';
 include __DIR__ . '/header.php';
-page_hero('Admissions 2026–27', 'Nursery to Class XII · CBSE · Applications open now.', 'assets/img/page-hero/children.webp', array(array('label' => 'Admissions')));
+page_hero('Admissions ' . $sessionYear, 'Nursery to Class XII · CBSE · Applications open for the ' . $sessionYear . ' session.', 'assets/img/page-hero/children.webp', array(array('label' => 'Admissions')));
 ?>
 <section class="section">
   <div class="container">
@@ -29,6 +30,7 @@ page_hero('Admissions 2026–27', 'Nursery to Class XII · CBSE · Applications 
         <div class="card card--pad">
           <span class="eyebrow">At a glance</span>
           <div class="info-list" style="border:0">
+            <div class="info-row"><strong>Session</strong><dd><?php echo e($sessionYear); ?></dd></div>
             <div class="info-row"><strong>Classes</strong><dd>Nursery to Class XII</dd></div>
             <div class="info-row"><strong>Board</strong><dd>CBSE</dd></div>
             <div class="info-row"><strong>Medium</strong><dd>English</dd></div>

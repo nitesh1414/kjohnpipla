@@ -8,6 +8,7 @@ $tabs = array(
     'home' => 'Home page',
     'offer' => 'Why choose us',
     'theme' => 'Colours & theme',
+    'admissions' => 'Admissions',
 );
 
 $generalFields = array(
@@ -63,6 +64,21 @@ $errors = array();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid($_POST['csrf'] ?? '')) {
         $errors[] = 'Your session expired. Please submit the form again.';
+    } elseif ($tab === 'admissions') {
+        $year = kjps_admission_normalise_year($_POST['academic_year'] ?? '');
+        if ($year === '') {
+            $errors[] = 'Enter the academic year as a pair of consecutive years, for example 2027–28.';
+            $draftYear = trim((string) ($_POST['academic_year'] ?? ''));
+        } else {
+            try {
+                kjps_admission_save($year);
+                activity_log('updated admissions session', 'settings', null, $year);
+                flash('success', 'Admissions are now open for the ' . $year . ' session. The year is shown on every admission page and saved as the registration year on new applications.');
+                redirect('settings.php?tab=admissions');
+            } catch (Throwable $exception) {
+                $errors[] = $exception->getMessage();
+            }
+        }
     } elseif ($tab === 'theme') {
         $presets = kjps_theme_presets();
         $preset = (string) ($_POST['theme_preset'] ?? 'indigo');
@@ -130,6 +146,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $config = $map[$tab] ?? array('table' => '', 'fields' => array());
 $values = $config['table'] !== '' ? (db_row("SELECT * FROM `" . $config['table'] . "` ORDER BY id ASC LIMIT 1") ?: array()) : array();
 $themeNow = $tab === 'theme' ? (isset($themeDraft) ? $themeDraft : kjps_theme_current()) : null;
+$admissionYear = isset($draftYear) && $draftYear !== '' ? $draftYear : admission_year();
+$admissionYearSet = admission_year_is_set();
+$admissionYearChoices = array();
+for ($offset = 0; $offset <= 3; $offset++) {
+    $start = (int) substr(kjps_admission_default_year(), 0, 4) + $offset;
+    $admissionYearChoices[] = $start . '–' . substr((string) ($start + 1), -2);
+}
+$admissionShort = kjps_admission_normalise_year($admissionYear);
+$admissionShort = $admissionShort !== '' ? preg_replace('/^(\d{2})(\d{2})–(\d{2})$/', '$2-$3', $admissionShort) : '';
 $themePresets = $tab === 'theme' ? kjps_theme_presets() : array();
 
 $activeHref = 'settings.php';
@@ -137,13 +162,15 @@ if ($tab === 'home') {
     $activeHref = 'settings.php?tab=home';
 } elseif ($tab === 'theme') {
     $activeHref = 'settings.php?tab=theme';
+} elseif ($tab === 'admissions') {
+    $activeHref = 'settings.php?tab=admissions';
 }
 admin_layout_start('Site settings', $activeHref, array('crumb' => 'Admin'));
 ?>
 <div class="cms-page-head">
   <div>
     <h2>Site settings</h2>
-    <p>School details, home page copy, and the colour theme that brands every page.</p>
+    <p>School details, home page copy, the colour theme that brands every page, and the academic year admissions are open for.</p>
   </div>
   <div class="cms-actions">
     <a class="cms-btn cms-btn--ghost" href="../contact.php" target="_blank" rel="noopener"><?php echo icon('external'); ?>Check contact page</a>
@@ -160,7 +187,107 @@ admin_layout_start('Site settings', $activeHref, array('crumb' => 'Admin'));
   <div class="cms-flash cms-flash--error"><?php echo icon('alert'); ?><span><?php echo e($error); ?></span></div>
 <?php endforeach; ?>
 
-<?php if ($tab === 'theme'): ?>
+<?php if ($tab === 'admissions'): ?>
+<form method="post" action="settings.php?tab=admissions" data-admission-form>
+  <?php echo csrf_field(); ?>
+
+  <div class="cms-card cms-card--pad">
+    <div class="cms-theme-intro">
+      <div>
+        <h3 class="u-mt-0">Admissions session</h3>
+        <p class="u-small u-muted u-mb-0">Choose the academic year admissions are open for. The same year is printed across the website and stamped on every online application as its registration year.</p>
+      </div>
+      <a class="cms-btn cms-btn--ghost cms-btn--sm" href="../admission.php" target="_blank" rel="noopener"><?php echo icon('external'); ?>View admissions page</a>
+    </div>
+
+    <div class="cms-field cms-field--full u-mt-2">
+      <label for="academic_year">Academic year admissions are open for</label>
+      <input id="academic_year" name="academic_year" type="text" value="<?php echo e($admissionYear); ?>"
+             placeholder="2027–28" maxlength="12" spellcheck="false" autocomplete="off" required
+             inputmode="numeric" data-year-input>
+      <p class="u-small u-muted u-mb-0">Write it as a pair of consecutive years — <strong>2027–28</strong>. “2027-28” and “2027/28” are accepted too.</p>
+      <div class="cms-year-chips" role="group" aria-label="Quick pick an academic year">
+        <?php foreach ($admissionYearChoices as $choice): ?>
+          <button type="button" class="cms-chip" data-year-chip="<?php echo e($choice); ?>"><?php echo e($choice); ?></button>
+        <?php endforeach; ?>
+      </div>
+      <?php if (!$admissionYearSet): ?>
+        <p class="u-small u-muted u-mb-0">No year saved yet — the website is showing the automatic session <strong><?php echo e(admission_year()); ?></strong> until you save one here.</p>
+      <?php endif; ?>
+    </div>
+  </div>
+
+  <div class="cms-card cms-card--pad u-mt-2">
+    <h3 class="u-mt-0">Where it appears</h3>
+    <div class="cms-year-preview">
+      <div class="cms-year-preview__row">
+        <span>Home page hero &amp; calls to action</span>
+        <b>Admissions open · <span data-preview-year><?php echo e($admissionYear); ?></span></b>
+      </div>
+      <div class="cms-year-preview__row">
+        <span>Admissions, fee structure and footer</span>
+        <b>Admissions <span data-preview-year><?php echo e($admissionYear); ?></span></b>
+      </div>
+      <div class="cms-year-preview__row">
+        <span>Registration year saved on applications</span>
+        <b data-preview-short><?php echo e($admissionShort ?: '—'); ?></b>
+      </div>
+    </div>
+    <p class="u-small u-muted u-mb-0">Existing applications keep the registration year they were submitted with; new applications use the year above.</p>
+  </div>
+
+  <div class="cms-card cms-card--pad u-mt-2 u-flex cms-savebar">
+    <button class="cms-btn" type="submit"><?php echo icon('check'); ?>Save academic year</button>
+    <span class="u-muted u-small">Takes effect immediately on every page.</span>
+  </div>
+</form>
+
+<script>
+(function () {
+  var form = document.querySelector('[data-admission-form]');
+  if (!form) return;
+  var input = form.querySelector('[data-year-input]');
+  var chips = Array.prototype.slice.call(form.querySelectorAll('[data-year-chip]'));
+  var yearTargets = Array.prototype.slice.call(form.querySelectorAll('[data-preview-year]'));
+  var shortTarget = form.querySelector('[data-preview-short]');
+
+  function normalise(value) {
+    value = (value || '').replace(/\s+/g, '').replace(/[\u2013\u2014\u2212\/\\]/g, '-');
+    var match = value.match(/^(\d{4})-(\d{2}|\d{4})$/);
+    if (!match) return null;
+    var start = parseInt(match[1], 10);
+    var end = match[2].length === 2 ? Math.floor(start / 100) * 100 + parseInt(match[2], 10) : parseInt(match[2], 10);
+    if (end !== start + 1) return null;
+    return { year: start + '–' + String(end).slice(-2), short: String(start).slice(-2) + '-' + String(end).slice(-2) };
+  }
+
+  function paint() {
+    var parsed = normalise(input.value);
+    var label = parsed ? parsed.year : (input.value || '…');
+    yearTargets.forEach(function (el) { el.textContent = label; });
+    shortTarget.textContent = parsed ? parsed.short : '—';
+    chips.forEach(function (chip) {
+      chip.classList.toggle('is-active', chip.getAttribute('data-year-chip') === label);
+    });
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      input.value = chip.getAttribute('data-year-chip');
+      paint();
+    });
+  });
+  input.addEventListener('input', paint);
+  input.addEventListener('blur', function () {
+    var parsed = normalise(input.value);
+    if (parsed) input.value = parsed.year;
+    paint();
+  });
+  paint();
+})();
+</script>
+
+<?php elseif ($tab === 'theme'): ?>
 <form method="post" action="settings.php?tab=theme" class="cms-theme-form" data-theme-form>
   <?php echo csrf_field(); ?>
 

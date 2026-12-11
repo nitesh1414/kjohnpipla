@@ -11,7 +11,7 @@ page_hero('Fee Structure', 'Transparent, published fee details for every class.'
   <div class="container">
     <div class="cluster" style="justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem">
       <div class="section-heading" style="margin:0" data-reveal>
-        <span class="eyebrow">2026–27</span>
+        <span class="eyebrow"><?php echo e(admission_year()); ?></span>
         <h2>Fees at a glance</h2>
         <p>Fee statements are published as PDF documents. For instalment dates and payment modes, contact the office.</p>
       </div>

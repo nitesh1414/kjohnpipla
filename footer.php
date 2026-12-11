@@ -72,7 +72,7 @@ $year = date('Y');
 
   <div class="container footer__bottom">
     <p>© <?php echo $year; ?> <?php echo e($fName); ?>. All rights reserved.</p>
-    <p><a href="https://www.facebook.com/kjpspipla/" target="_blank" rel="noopener">Facebook</a> · <a href="online-reg.php">Admissions 2026–27</a> · <a href="contact.php">Support</a></p>
+    <p><a href="https://www.facebook.com/kjpspipla/" target="_blank" rel="noopener">Facebook</a> · <a href="online-reg.php">Admissions <?php echo e(admission_year()); ?></a> · <a href="contact.php">Support</a></p>
   </div>
 </footer>
 
