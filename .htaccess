@@ -1,14 +1,73 @@
-<IfModule mod_headers.c>
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
-    Header set Pragma "no-cache"
-    Header set Expires 0
-</IfModule>
+# ---------------------------------------------------------------------------
+# K John Public School — Apache configuration
+# ---------------------------------------------------------------------------
+
+Options -Indexes
+DirectoryIndex index.php index.html
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
-    RewriteRule ^index\.php$ - [L]
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule . index.php [L]
+
+    # Serve existing files and directories directly.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Friendly URLs for generated resources.
+    RewriteRule ^service-worker\.js$ sw.js [L]
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+    # Anything else is a genuine 404.
+    RewriteRule ^ 404.php [L]
+</IfModule>
+
+ErrorDocument 404 /404.php
+
+# --- Security headers -------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# --- Caching ---------------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/manifest+json "access plus 1 day"
+    ExpiresDefault "access plus 1 hour"
+</IfModule>
+
+# The service worker and HTML must always be revalidated.
+<FilesMatch "^(sw\.js|manifest\.webmanifest|.*\.php|offline\.html)$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache, must-revalidate"
+    </IfModule>
+</FilesMatch>
+
+# Never execute PHP uploaded inside media folders.
+<FilesMatch "\.(php|phtml|phar)$">
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+        RewriteCond %{REQUEST_URI} ^/(home_slider|news_image|footer_slider|member_gallery|principle_gallery|vice_principle_gallery|school_incharge|infrastructure_gallery|mandatory_disclosure_gallery|school_fees_structure_gallary|admission_pdf|tcleave_record_pdf|recent_events_gallary|cache)/
+        RewriteRule ^ - [F]
+    </IfModule>
+</FilesMatch>
+
+# --- Upload limits (used by the CMS media library) -------------------------
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 12M
+    php_value post_max_size 16M
+</IfModule>
+<IfModule mod_php.c>
+    php_value upload_max_filesize 12M
+    php_value post_max_size 16M
 </IfModule>

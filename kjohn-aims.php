@@ -1,77 +1,44 @@
-<?php 
+<?php
+require_once __DIR__ . '/include/config.php';
+$aim = db_row("SELECT * FROM kjohn_aim WHERE id = 1") ?: array();
 
-include("header.php");    
-   
-$query1="SELECT * FROM `kjohn_aim`";
-$kjohn_aim=mysqli_query($conn, $query1);
-$row1 = mysqli_fetch_assoc($kjohn_aim);
-
-
-
- //echo "<pre>";
- //print_r($row2);
-
- //echo $row2 ['name'];
- //exit;
-
-
-?>  
-    
-    <div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-      <div class="overlay"></div>
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-          <div class="col-md-8 ftco-animate text-center">
-            
-            <h1 class="mb-3 bread">K John Aims</h1>
-          </div>
-        </div>
-      </div>
+$page_title = 'K John Aims';
+$page_desc = 'What learning at K John Public School stands for — curiosity, character, service and academic rigour.';
+include __DIR__ . '/header.php';
+page_hero('K John Aims', 'Our aims, our approach, and the kind of young people we hope to graduate.', 'assets/img/page-hero/children.webp', array(array('label' => 'K John Aims')));
+?>
+<section class="section">
+  <div class="container container--narrow">
+    <div class="cluster" style="gap:.6rem;margin-bottom:1.5rem" data-reveal>
+      <span class="badge badge--accent">Curriculum</span>
+      <span class="badge">Character</span>
+      <span class="badge badge--green">Community</span>
     </div>
-
-
-    <section class="ftco-section">
-    	<div class="container">
-    		<div class="row d-flex">
-    		
-    			<div class="col-md-12 pl-md-5 ftco-animate">
-    				<h2 class="mb-12">Our Aim</h2>
-    				<p><?php echo ($row1['description']); ?></p>
-    				
-    			</div>
-    		</div>
-    	</div>
-    </section>
-
-    
-
-   
-
-    <?php include('footer.php'); ?>
-    
-  
-
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
-
-
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/bootstrap-datepicker.js"></script>
-  <script src="js/jquery.timepicker.min.js"></script>
-  <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-  <script src="js/google-map.js"></script>
-  <script src="js/main.js"></script>
-    
-  </body>
-</html>
+    <div class="prose" data-reveal>
+      <?php if (!empty($aim['description'])): ?>
+        <?php echo $aim['description']; ?>
+      <?php else: ?>
+        <?php empty_state('Aims are being updated'); ?>
+      <?php endif; ?>
+    </div>
+    <div class="grid-3 mt-4">
+      <article class="card card--pad card--hover" data-reveal>
+        <span class="feature__icon"><?php echo icon('graduation'); ?></span>
+        <h3>Academic excellence</h3>
+        <p class="muted" style="font-size:.9rem">A CBSE curriculum delivered with clear expectations, regular feedback and individual attention.</p>
+      </article>
+      <article class="card card--pad card--hover" data-reveal>
+        <span class="feature__icon"><?php echo icon('heart'); ?></span>
+        <h3>Character &amp; values</h3>
+        <p class="muted" style="font-size:.9rem">Love, service and truth — practised daily through classroom culture, assemblies and service.</p>
+      </article>
+      <article class="card card--pad card--hover" data-reveal>
+        <span class="feature__icon"><?php echo icon('globe'); ?></span>
+        <h3>Readiness for life</h3>
+        <p class="muted" style="font-size:.9rem">Communication, collaboration and confidence built through sport, arts, clubs and leadership roles.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<?php cta_band('See our aims in action', 'Walk through a school day at KJPS — classrooms, labs, library and playing fields.'); ?>
+<?php include __DIR__ . '/footer.php'; ?>

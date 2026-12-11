@@ -1,106 +1,66 @@
-<?php 
+<?php
+require_once __DIR__ . '/include/config.php';
+$rows = db_all("SELECT * FROM transport_committee ORDER BY id ASC");
+$transport = db_all("SELECT * FROM transport ORDER BY id ASC");
 
-include("header.php");    
-   
-$query1="SELECT * FROM `transport_committee`";
-$transport_committee=mysqli_query($conn, $query1);
-
-
-
- //echo "<pre>";
- //print_r($row2);
-
- //echo $row2 ['name'];
- //exit;
-
-
-?>  
-    
-    <div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-      <div class="overlay"></div>
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-          <div class="col-md-8 ftco-animate text-center">
-            
-            <h1 class="mb-3 bread">Transport Commettee</h1>
-          </div>
-        </div>
+$page_title = 'Transport Committee';
+$page_desc = 'School transport routes, bus safety arrangements and the transport committee at K John Public School, Pipla Nagpur.';
+include __DIR__ . '/header.php';
+page_hero('Transport', 'Safe, reliable school transport across Pipla, Besa and nearby areas.', 'assets/img/page-hero/children.webp', array(array('label' => 'Transport')));
+?>
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div class="split__body" data-reveal>
+        <span class="eyebrow">Getting to school</span>
+        <h2>Looked after from doorstep to classroom</h2>
+        <p class="lead">Our buses are driven by trained drivers and supported by attendants. Routes are planned so that no child travels longer than necessary.</p>
+        <ul class="check-list">
+          <li><?php echo icon('check-circle'); ?><span>Verified drivers and trained attendants on every route</span></li>
+          <li><?php echo icon('check-circle'); ?><span>GPS-monitored buses with first-aid kits and fire extinguishers</span></li>
+          <li><?php echo icon('check-circle'); ?><span>Pick-up and drop updates shared with parents on request</span></li>
+        </ul>
+      </div>
+      <div class="card card--pad" data-reveal>
+        <span class="eyebrow">Ask us</span>
+        <h3 style="font-size:1.1rem">Find the stop nearest to you</h3>
+        <p class="muted" style="font-size:.9rem">Share your locality and we will confirm the closest stop, timing and monthly fee.</p>
+        <a class="btn btn--accent btn--sm" href="contact.php?subject=Transport"><?php echo icon('message'); ?>Request route details</a>
       </div>
     </div>
 
-
-    <section class="ftco-section">
-      <div class="container">
-        <div class="row d-flex">
-        
-          <div class="col-md-12 pl-md-5 ftco-animate">
-            <h2 class="mb-12">Transport Commettee</h2>
-            <!-- <h2>Black/Dark Table</h2> -->
-          <!-- <p>The .table-dark class adds a black background to the table:</p>             -->
-              <table class="table table-striped">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Description</th>
-                    <th>Address</th>
-                    <th>Contact</th>
-                    
-                  </tr>
-                </thead>
-                <tbody>
-<?php
-    if(mysqli_num_rows($transport_committee) > 0){
- 
-      while($row1 = mysqli_fetch_assoc($transport_committee)){
-        
-?>        
-                  <tr>
-                    <td><?php echo ($row1['name']); ?></td>
-                    <td><?php echo ($row1['description']); ?></td>
-                    <td><?php echo ($row1['address']); ?></td>
-                    <td><?php echo ($row1['contact']); ?></td>
-                    
-                  </tr>
-<?php
-     }
-     
-    }
-?>                    
-                 
-                  
-                </tbody>
-              </table>
-            
-          </div>
-        </div>
+    <?php if ($transport): ?>
+      <div class="table-wrap mt-4" data-reveal>
+        <table class="table">
+          <thead><tr><th>Facility</th><th>Details</th></tr></thead>
+          <tbody>
+            <?php foreach ($transport as $t): ?>
+              <tr><td><?php echo e($t['Transport_Facility']); ?></td><td><?php echo e($t['Facility']); ?></td></tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
       </div>
-    </section>
+    <?php endif; ?>
 
-    <?php include('footer.php'); ?>
-    
-  
-
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
-
-
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/bootstrap-datepicker.js"></script>
-  <script src="js/jquery.timepicker.min.js"></script>
-  <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-  <script src="js/google-map.js"></script>
-  <script src="js/main.js"></script>
-    
-  </body>
-</html>
+    <div class="section-heading mt-4" data-reveal>
+      <span class="eyebrow">Governance</span>
+      <h2 style="font-size:1.8rem">Transport committee</h2>
+    </div>
+    <?php if ($rows): ?>
+      <div class="table-wrap" data-reveal>
+        <table class="table">
+          <thead><tr><th>Name</th><th>Description</th><th>Address</th><th>Contact</th></tr></thead>
+          <tbody>
+            <?php foreach ($rows as $row): ?>
+              <tr><td><strong><?php echo e($row['name']); ?></strong></td><td><?php echo e($row['description']); ?></td><td><?php echo e($row['address']); ?></td><td><?php echo e($row['contact']); ?></td></tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php else: ?>
+      <div data-reveal><?php empty_state('Committee details are being updated', 'Please contact the school office for transport-related concerns.'); ?></div>
+    <?php endif; ?>
+  </div>
+</section>
+<?php cta_band(); ?>
+<?php include __DIR__ . '/footer.php'; ?>

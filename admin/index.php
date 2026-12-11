@@ -1,132 +1,150 @@
 <?php
-require_once("../include/config.php");
+require_once __DIR__ . '/include/config.php';
 
+if (admin_session_user()) {
+    redirect('dashboard.php');
+}
 
-if(isset($_SESSION['start']['id']))
-	{
+$error = '';
+$username = '';
+$lockedUntil = (int) ($_SESSION['login_locked_until'] ?? 0);
+$remaining = max(0, $lockedUntil - time());
 
-    //echo "in";exit;
-		echo "<script>window.location = 'dashboard.php';</script>";
-		
-	}
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim((string) ($_POST['username'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
 
-if(isset($_POST['submit']))
-	{
-				$username=$_POST['username'];
-				$password =$_POST['password'];
-				$sql = "select * from  login where username='$username' and password= '$password'" ;
-					$result=mysqli_query($conn, $sql);
-					$row=mysqli_fetch_assoc($result);
-					
-				
-			 if(mysqli_num_rows($result)>0)
-			 {
-			  	
-					//print_r($row);exit;
-           
-            session_name("start");
-				    $_SESSION['start'] = $row;
-				    unset($_SESSION['start']['password']);
-          // echo "<pre>";
-          // print_r($_SESSION['start']);
-          // echo "hello";exit;
-					echo "<script>window.location = 'dashboard.php';</script>";
-				
-			 }
-			 else
-			 {
-		 	$msg = "You are not Authorised";
-		 	}
-		
-	}
+    if (!csrf_valid($_POST['csrf'] ?? '')) {
+        $error = 'Your session expired. Please try again.';
+    } elseif ($remaining > 0) {
+        $error = 'Too many attempts. Please wait ' . ceil($remaining / 60) . ' minute(s) and try again.';
+    } elseif ($username === '' || $password === '') {
+        $error = 'Enter your username and password.';
+    } else {
+        $row = db_row("SELECT * FROM login WHERE username = ? LIMIT 1", array($username));
+        $valid = false;
+        if ($row) {
+            $hash = trim((string) ($row['password_hash'] ?? ''));
+            $legacy = (string) ($row['Password'] ?? '');
+            if ($hash !== '') {
+                $valid = password_verify($password, $hash);
+                if ($valid && password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+                    db_query("UPDATE login SET password_hash = ? WHERE id = ?", array(password_hash($password, PASSWORD_DEFAULT), $row['id']));
+                }
+            } elseif ($legacy !== '') {
+                if (hash_equals($legacy, $password)) {
+                    $valid = true;
+                } elseif (strlen($legacy) === 32 && ctype_xdigit($legacy) && hash_equals(strtolower($legacy), md5($password))) {
+                    $valid = true;
+                }
+                if ($valid) {
+                    db_query(
+                        "UPDATE login SET password_hash = ?, Password = '' WHERE id = ?",
+                        array(password_hash($password, PASSWORD_DEFAULT), $row['id'])
+                    );
+                }
+            }
+        }
 
+        if ($valid) {
+            unset($_SESSION['login_attempts'], $_SESSION['login_locked_until']);
+            session_regenerate_id(true);
+            $_SESSION['start'] = array(
+                'id' => (int) $row['id'],
+                'username' => $row['username'],
+                'name' => trim((string) ($row['display_name'] ?? '')) ?: $row['username'],
+                'role' => (string) ($row['role'] ?? 'editor'),
+                'time' => time(),
+            );
+            db_query("UPDATE login SET last_login = ? WHERE id = ?", array(date('Y-m-d H:i:s'), $row['id']));
+            activity_log('signed in', 'login', $row['id'], 'From ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+
+            $next = basename((string) ($_GET['next'] ?? 'dashboard.php'));
+            if (!preg_match('/^[a-z0-9-]+\.php$/i', $next) || in_array($next, array('index.php', 'logout.php'), true)) {
+                $next = 'dashboard.php';
+            }
+            redirect($next);
+        }
+
+        $attempts = (int) ($_SESSION['login_attempts'] ?? 0) + 1;
+        $_SESSION['login_attempts'] = $attempts;
+        if ($attempts >= 5) {
+            $_SESSION['login_locked_until'] = time() + 300;
+            $_SESSION['login_attempts'] = 0;
+            $error = 'Too many attempts. Please wait 5 minutes before trying again.';
+        } else {
+            $error = 'Those details do not match. Please check and try again.';
+        }
+    }
+}
+
+$site = site();
+$logo = 'site_logo/' . setting('site_logo', 'kjps_logo.png');
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Admin Login | K John Public School</title>
-  <!-- Tell the browser to be responsive to screen width -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="plugins/fontawesome-free/css/all.min.css">
-  <!-- Ionicons -->
-  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
-  <!-- icheck bootstrap -->
-  <link rel="stylesheet" href="plugins/icheck-bootstrap/icheck-bootstrap.min.css">
-  <!-- Theme style -->
-  <link rel="stylesheet" href="dist/css/adminlte.min.css">
-  <!-- Google Font: Source Sans Pro -->
-  <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#171034">
+  <title>Sign in · KJPS Content Studio</title>
+  <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32">
+  <link rel="stylesheet" href="assets/css/admin.css">
 </head>
-<body class="hold-transition login-page">
-<div class="login-box">
-  <div class="login-logo">
-    <b>K John Public School</b>
-    <p>Pipla</p>
-  </div>
-  <!-- /.login-logo -->
-  <div class="card">
-    <div class="card-body login-card-body">
-      <p class="login-box-msg">Sign in to start your session</p>
+<body class="cms">
+<?php include __DIR__ . '/include/sprite.php'; ?>
+<main class="login-page">
+  <section class="login-art" aria-hidden="true">
+    <div class="login-art__brand">
+      <img src="../<?php echo e($logo); ?>" alt="">
+      <div>
+        <strong>K John Public School</strong>
+        <span>Pipla · Besa Road · Nagpur</span>
+      </div>
+    </div>
+    <div class="login-art__body">
+      <h1>Everything the school publishes, in one place.</h1>
+      <p>News, admissions, gallery, staff and documents — updated by the office, live on the website in a click.</p>
+    </div>
+    <p class="login-art__foot">Content studio for the school office · CBSE affiliated</p>
+  </section>
 
-      <form method="post">
-        <div class="input-group mb-3">
-          <input type="text" name="username" class="form-control" placeholder="username">
-          <div class="input-group-append">
-            <div class="input-group-text">
-              <span class="fas fa-user"></span>
-            </div>
+  <section class="login-panel">
+    <div class="login-card">
+      <h2>Welcome back</h2>
+      <p>Sign in with the credentials issued by the school administrator.</p>
+
+      <?php if ($error): ?>
+        <div class="cms-flash cms-flash--error" role="alert"><?php echo icon('alert'); ?><span><?php echo e($error); ?></span></div>
+      <?php endif; ?>
+      <?php if ($msg = flash('success')): ?>
+        <div class="cms-flash cms-flash--success"><?php echo icon('check-circle'); ?><span><?php echo e($msg); ?></span></div>
+      <?php endif; ?>
+
+      <form method="post" action="index.php" novalidate>
+        <?php echo csrf_field(); ?>
+        <div class="cms-field">
+          <label for="username">Username</label>
+          <input id="username" type="text" name="username" value="<?php echo e($username); ?>" autocomplete="username" required autofocus>
+        </div>
+        <div class="cms-field">
+          <label for="password">Password</label>
+          <div class="cms-pass">
+            <input id="password" type="password" name="password" autocomplete="current-password" required>
+            <button class="cms-pass__toggle" type="button" data-toggle-password="#password" aria-label="Show password"><?php echo icon('eye'); ?></button>
           </div>
         </div>
-        <div class="input-group mb-3">
-          <input type="password" name="password" class="form-control" placeholder="Password">
-          <div class="input-group-append">
-            <div class="input-group-text">
-              <span class="fas fa-lock"></span>
-            </div>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-8">
-            <div class="icheck-primary">
-              <input type="checkbox" id="remember">
-              <label for="remember">
-                Remember Me
-              </label>
-            </div>
-          </div>
-          <!-- /.col -->
-          <div class="col-4">
-            <button type="submit" name="submit" class="btn btn-primary btn-block">Sign In</button>
-          </div>
-          <!-- /.col -->
-        </div>
+        <p class="login-meta">
+          <span>Secure sign-in</span>
+          <a href="../contact.php">Need help?</a>
+        </p>
+        <button class="cms-btn cms-btn--block" type="submit"><?php echo icon('lock'); ?>Sign in</button>
       </form>
 
-      
-      <!-- /.social-auth-links -->
-
-      <!-- <p class="mb-1">
-        <a href="forgot-password.html">I forgot my password</a>
-      </p>
-      <p class="mb-0">
-        <a href="register.html" class="text-center">Register a new membership</a>
-      </p> -->
+      <p class="login-note">Protected area. Activity is logged for the safety of school records.</p>
     </div>
-    <!-- /.login-card-body -->
-  </div>
-</div>
-<!-- /.login-box -->
-
-<!-- jQuery -->
-<script src="plugins/jquery/jquery.min.js"></script>
-<!-- Bootstrap 4 -->
-<script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-<!-- AdminLTE App -->
-<script src="dist/js/adminlte.min.js"></script>
-
+  </section>
+</main>
 </body>
 </html>

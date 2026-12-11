@@ -1,32 +1,15 @@
-<?php 
-require_once("../include/config.php");
+<?php
+require_once __DIR__ . '/include/config.php';
 
-// if(!isset($_SESSION['start']['id']))
-// {
-// 	echo "<script>window.location = 'index1.php';</script>";
-	
-// }
-// else
-// {
-// 	unset($_SESSION['start']);
-// 	session_destroy();
-// 	echo "<script>window.location = 'index1.php';</script>";
-// 	exit;
-	
-// }
-
-	session_destroy();
-	unset($_SESSION['start']);
-	$_SESSION['start'] = NULL;
-	$_SESSION['start'] = '';
-	$_SESSION['start']['id'] = NULL;
-
-	 // echo "<pre>";
-  //    print_r($_SESSION['start']);
-
-  //    exit;
-	
-	echo "<script>window.location = 'index.php';</script>";
-	exit;
-
-?>
+if (admin_session_user()) {
+    activity_log('signed out', 'login', admin_user()['id'] ?? null);
+}
+$_SESSION = array();
+if (ini_get('session.use_cookies')) {
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+}
+session_destroy();
+session_start();
+flash('success', 'You have been signed out.');
+redirect('index.php');

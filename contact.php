@@ -1,109 +1,153 @@
+<?php
+require_once __DIR__ . '/include/config.php';
 
-<?php 
-include "include/config.php";
+$errors = array();
+$sent = false;
+$old = array('name' => '', 'email' => '', 'phone' => '', 'subject' => get_param('subject', ''), 'message' => '');
 
-$sql = "select * from  school_info" ;
-                    $result=mysqli_query($conn, $sql);
-                    $row=mysqli_fetch_assoc($result);
-                    // print_r($row);
-                //exit;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $old['name'] = post('name');
+    $old['email'] = post('email');
+    $old['phone'] = post('phone');
+    $old['subject'] = post('subject');
+    $old['message'] = post('message');
+
+    if (!csrf_valid()) {
+        $errors[] = 'Your session expired. Please refresh the page and try again.';
+    }
+    if (post('website') !== '') {
+        $errors[] = 'Submission blocked.';
+    }
+    if ($old['name'] === '' || mb_strlen($old['name']) < 2) {
+        $errors[] = 'Please enter your name.';
+    }
+    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'Please enter a valid email address.';
+    }
+    if ($old['message'] === '' || mb_strlen($old['message']) < 10) {
+        $errors[] = 'Please tell us a little more (at least 10 characters).';
+    }
+    $last = $_SESSION['last_contact'] ?? 0;
+    if (!$errors && (time() - (int) $last) < 20) {
+        $errors[] = 'Please wait a few seconds before sending another message.';
+    }
+
+    if (!$errors) {
+        $result = db_query(
+            "INSERT INTO messages (name, email, phone, subject, message, source, status, created_at, ip) VALUES (?, ?, ?, ?, ?, 'contact', 'new', ?, ?)",
+            array($old['name'], $old['email'], $old['phone'], $old['subject'], $old['message'], date('Y-m-d H:i:s'), $_SERVER['REMOTE_ADDR'] ?? '')
+        );
+        if ($result !== false) {
+            $_SESSION['last_contact'] = time();
+            flash('contact', 'Thank you! Your message has reached the school office. We usually reply within two working days.');
+            redirect('contact.php?sent=1');
+        }
+        $errors[] = 'We could not save your message right now. Please call the office instead.';
+    }
+}
+if (get_param('sent') === '1') {
+    $sent = true;
+}
+$success = flash('contact');
+
+$info = site();
+$address = trim(preg_replace('/\s+/', ' ', (string) ($info['address'] ?? 'Pipla, Besa Road, Nagpur - 440034')));
+$phones = array_filter(arr_filter_phones(array(
+    $info['mobile1'] ?? '', $info['mobile2'] ?? '', $info['landline1'] ?? '', $info['landline2'] ?? '',
+)));
+$email = trim((string) ($info['email'] ?? 'kjpspipla@gmail.com'));
+$mapQuery = rawurlencode('K John Public School Pipla Besa Road Nagpur');
+
+$page_title = 'Contact Us';
+$page_desc = 'Contact K John Public School, Pipla Nagpur — phone, email, address and enquiry form.';
+include __DIR__ . '/header.php';
+page_hero('Contact Us', 'We are a phone call away — or send us a message and we will get back to you.', 'assets/img/page-hero/campus.webp', array(array('label' => 'Contact')));
 ?>
-<?php include('header.php'); ?>
-    
-    <section class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg');">
-      <div class="overlay"></div>
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center">
-          <div class="col-md-9 ftco-animate text-center">
-            <h1 class="mb-2 bread">Contact Us</h1>
-            
-          </div>
-        </div>
+<section class="section">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-card" data-reveal>
+        <span class="contact-card__icon"><?php echo icon('map-pin'); ?></span>
+        <h3>Visit the school</h3>
+        <p><?php echo e($address); ?></p>
+        <a class="link-arrow mt-2" href="https://www.google.com/maps/search/?api=1&query=<?php echo $mapQuery; ?>" target="_blank" rel="noopener">Open in maps <?php echo icon('external'); ?></a>
       </div>
-    </section>
+      <div class="contact-card" data-reveal>
+        <span class="contact-card__icon"><?php echo icon('phone'); ?></span>
+        <h3>Call or WhatsApp</h3>
+        <?php if ($phones): ?>
+          <?php foreach ($phones as $phone): ?>
+            <p><a href="<?php echo e(telephone_href($phone)); ?>"><?php echo e($phone); ?></a></p>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <p>Phone numbers are being updated.</p>
+        <?php endif; ?>
+        <p class="muted" style="font-size:.8rem;margin-top:.35rem">Office hours: Mon–Sat, 8:00 AM – 3:30 PM</p>
+      </div>
+      <div class="contact-card" data-reveal>
+        <span class="contact-card__icon"><?php echo icon('mail'); ?></span>
+        <h3>Email us</h3>
+        <p><a href="mailto:<?php echo e($email); ?>"><?php echo e($email); ?></a></p>
+        <a class="link-arrow mt-2" href="online-reg.php">Admission enquiry <?php echo icon('arrow-right'); ?></a>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section class="ftco-section contact-section">
-      <div class="container">
-        <div class="row d-flex mb-5 contact-info">
-          <div class="col-md-4 d-flex">
-          	<div class="bg-light align-self-stretch box p-4 text-center">
-          		<h3 class="mb-4">Address</h3>
-	            <p><span class="icon icon-map-marker"></span><span style="visibility: hidden;">d</span>  <?php echo $row['address']; ?></p>
-	          </div>
-          </div>
-          <div class="col-md-4 d-flex">
-          	<div class="bg-light align-self-stretch box p-4 text-center">
-          		<h3 class="mb-4">Contact Number</h3>
-	            <p><a href="tel://1234567920"><span class="icon icon-mobile"></span><span style="visibility: hidden;">d</span>  <?php echo $row['mobile1']."<br><span class='icon icon-mobile'></span><span style='visibility: hidden;''>de</span>".$row['mobile2']."<br> <span class='icon icon-phone'></span><span style='visibility: hidden;'>d</span>".$row['landline1']."<br><span class='icon icon-phone'></span><span style='visibility: hidden;'>d</span>".$row['landline2']."<br> <span class='icon icon-fax'></span><span style='visibility: hidden;'>d</span>".$row['fax']; ?></a></p>
-	          </div>
-          </div>
-          <div class="col-md-4 d-flex">
-          	<div class="bg-light align-self-stretch box p-4 text-center">
-          		<h3 class="mb-4">Email Address</h3>
-	            <p><a href="mailto:info@yoursite.com"><span class='icon icon-envelope'></span><span style='visibility: hidden;'>d</span><?php echo $row['email']; ?></a></p>
-	          </div>
-          </div>
-          
-        </div>
-      </div>
-    </section>
-		
-		<section class="ftco-section ftco-no-pt ftco-no-pb contact-section">
-			<div class="container">
-				<div class="row d-flex align-items-stretch no-gutters">
-					<div class="col-md-6 p-4 p-md-5 order-md-last bg-light">
-						<form action="#">
-              <div class="form-group">
-                <input type="text" class="form-control" placeholder="Your Name">
-              </div>
-              <div class="form-group">
-                <input type="text" class="form-control" placeholder="Your Email">
-              </div>
-              <div class="form-group">
-                <input type="text" class="form-control" placeholder="Subject">
-              </div>
-              <div class="form-group">
-                <textarea name="" id="" cols="30" rows="7" class="form-control" placeholder="Message"></textarea>
-              </div>
-              <div class="form-group">
-                <input type="submit" value="Send Message" class="btn btn-primary py-3 px-5">
-              </div>
-            </form>
-					</div>
-          <div class="col-md-6">
-					<!-- <div class="col-md-6 d-flex align-items-stretch"> -->
-						<div>
-        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14885.700713232947!2d79.19013741611134!3d21.135471291666214!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bd4c8061bffffff%3A0xc67be44fb065263d!2sK.%20John%20Public%20School%20Nagpur!5e0!3m2!1sen!2sin!4v1568719403381!5m2!1sen!2sin" width="100%" height="450" frameborder="0" style="border:0;" allowfullscreen=""></iframe>      
+<section class="section section--tight">
+  <div class="container">
+    <div class="contact-split">
+      <div class="card card--pad" data-reveal>
+        <span class="eyebrow">Send a message</span>
+        <h2 style="font-size:1.7rem">How can we help?</h2>
+
+        <?php if ($success || $sent): ?>
+          <div class="alert alert--success"><?php echo icon('check-circle'); ?><span><?php echo e($success ?: 'Message received. Thank you for writing to us.'); ?></span></div>
+        <?php endif; ?>
+        <?php if ($errors): ?>
+          <div class="alert alert--error"><?php echo icon('alert'); ?><span><?php echo e(implode(' ', $errors)); ?></span></div>
+        <?php endif; ?>
+
+        <form class="form" method="post" action="contact.php" data-validate>
+          <?php echo csrf_field(); ?>
+          <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+          <div class="form-grid">
+            <div class="field">
+              <label for="c-name">Your name</label>
+              <input id="c-name" name="name" type="text" required value="<?php echo e($old['name']); ?>" placeholder="Full name">
             </div>
-					</div>
-				</div>
-			</div>
-		</section>
+            <div class="field">
+              <label for="c-email">Email address</label>
+              <input id="c-email" name="email" type="email" required value="<?php echo e($old['email']); ?>" placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="c-phone">Phone <span class="hint">(optional)</span></label>
+              <input id="c-phone" name="phone" type="tel" value="<?php echo e($old['phone']); ?>" placeholder="10-digit mobile number">
+            </div>
+            <div class="field">
+              <label for="c-subject">Subject</label>
+              <select id="c-subject" name="subject">
+                <?php foreach (array('Admission enquiry', 'Fees', 'Transport', 'PTA', 'Academic', 'Other') as $option): ?>
+                  <option value="<?php echo e($option); ?>" <?php echo $old['subject'] === $option ? 'selected' : ''; ?>><?php echo e($option); ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="field field--full">
+              <label for="c-message">Message</label>
+              <textarea id="c-message" name="message" required placeholder="Tell us how we can help…"><?php echo e($old['message']); ?></textarea>
+            </div>
+          </div>
+          <div class="cluster" style="justify-content:space-between">
+            <p class="form-note" style="margin:0">We use your details only to respond to this enquiry.</p>
+            <button class="btn btn--accent" type="submit"><?php echo icon('message'); ?>Send message</button>
+          </div>
+        </form>
+      </div>
 
-		
-    <?php include('footer.php'); ?>
-    
-  
-
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
-
-
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-  <script src="js/google-map.js"></script>
-  <script src="js/main.js"></script>
-    
-  </body>
-</html>
+      <div class="map-frame" data-reveal>
+        <iframe title="K John Public School location" src="https://www.google.com/maps?q=<?php echo $mapQuery; ?>&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+<?php include __DIR__ . '/footer.php'; ?>

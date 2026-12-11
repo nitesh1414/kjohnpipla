@@ -1,108 +1,37 @@
 <?php
+require_once __DIR__ . '/include/config.php';
+$text = db_row("SELECT * FROM brothers_text WHERE id = 1") ?: array();
+$brothers = db_all("SELECT * FROM mes_brothers ORDER BY id ASC");
 
-include("header.php");
-
-$query1 = "SELECT * FROM `mes_brothers`";
-$mes_brothers = mysqli_query($conn, $query1);
-
-$query2 = "SELECT * FROM `brothers_text`";
-$brothers_text = mysqli_query($conn, $query2);
-$row2 = mysqli_fetch_assoc($brothers_text);
-
-//echo "<pre>";
-//print_r($row2);
-
-//echo $row2 ['name'];
-//exit;
-
-
+$page_title = 'Montfort Education Society';
+$page_desc = 'K John Public School is a unit of the Montfort Education Society, Nagpur — a network of schools serving the region.';
+include __DIR__ . '/header.php';
+page_hero('Montfort Education Society', 'A community of schools united by a common purpose and shared values.', 'assets/img/page-hero/campus.webp', array(array('label' => 'Montfort Education Society')));
 ?>
-
-<div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-  <div class="overlay"></div>
+<section class="section">
   <div class="container">
-    <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-      <div class="col-md-8 ftco-animate text-center">
-
-        <h1 class="mb-3 bread">Montfort Education Society</h1>
-      </div>
+    <div class="prose container--narrow" style="padding:0" data-reveal>
+      <?php if (!empty($text['description'])): ?>
+        <?php echo $text['description']; ?>
+      <?php else: ?>
+        <?php empty_state('Society information is being updated'); ?>
+      <?php endif; ?>
     </div>
-  </div>
-</div>
-
-
-<section class="ftco-section">
-  <div class="container">
-    <div class="row d-flex">
-
-      <div class="col-md-12 pl-md-5 ftco-animate">
-        <h2 class="mb-12">Montfort Education Society</h2>
-        <p><?php echo ($row2['description']); ?></p>
+    <?php if ($brothers): ?>
+      <div class="grid-3 mt-4">
+        <?php foreach ($brothers as $member): ?>
+          <article class="card card--pad card--hover" data-reveal>
+            <?php $img = media_url($member['image'] ?? '', 'mes_brothers'); ?>
+            <?php if ($img && is_file(KJPS_ROOT . '/' . $img)): ?>
+              <img src="<?php echo e(img_variant($img, 420)); ?>" alt="<?php echo e($member['name']); ?>" style="border-radius:var(--radius-sm);aspect-ratio:1;object-fit:cover;margin-bottom:1rem">
+            <?php endif; ?>
+            <h3><?php echo e($member['name']); ?></h3>
+            <p class="muted" style="font-size:.9rem"><?php echo excerpt($member['description'] ?? '', 180); ?></p>
+          </article>
+        <?php endforeach; ?>
       </div>
-    </div>
+    <?php endif; ?>
   </div>
 </section>
-<?php
-if (mysqli_num_rows($mes_brothers) > 0) {
-
-  while ($row1 = mysqli_fetch_assoc($mes_brothers)) {
-?>
-
-    <section class="ftco-section">
-      <div class="container">
-        <div class="row d-flex">
-          <div class="col-md-4 d-flex ftco-animate">
-            <div>
-              <img class="card-img" src="mes_brothers/<?php echo ($row1['image']); ?>" />
-            </div>
-
-
-          </div>
-          <div class="col-md-8 pl-md-5 ftco-animate">
-            <h2 class="mb-4"><?php echo ($row1['name']); ?></h2>
-            <p><?php echo ($row1['description']); ?></p>
-
-          </div>
-        </div>
-      </div>
-    </section>
-
-<?php
-  }
-}
-?>
-
-
-
-<?php include('footer.php'); ?>
-
-
-
-<!-- loader -->
-<div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px">
-    <circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee" />
-    <circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00" />
-  </svg></div>
-
-
-<script src="js/jquery.min.js"></script>
-<script src="js/jquery-migrate-3.0.1.min.js"></script>
-<script src="js/popper.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-<script src="js/jquery.easing.1.3.js"></script>
-<script src="js/jquery.waypoints.min.js"></script>
-<script src="js/jquery.stellar.min.js"></script>
-<script src="js/owl.carousel.min.js"></script>
-<script src="js/jquery.magnific-popup.min.js"></script>
-<script src="js/aos.js"></script>
-<script src="js/jquery.animateNumber.min.js"></script>
-<script src="js/bootstrap-datepicker.js"></script>
-<script src="js/jquery.timepicker.min.js"></script>
-<script src="js/scrollax.min.js"></script>
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-<script src="js/google-map.js"></script>
-<script src="js/main.js"></script>
-
-</body>
-
-</html>
+<?php cta_band('Part of something larger', 'Learn how our society supports teacher training, values education and community outreach.'); ?>
+<?php include __DIR__ . '/footer.php'; ?>

@@ -1,352 +1,296 @@
 <?php
-include "include/config.php";
+require_once __DIR__ . '/include/config.php';
 
-$sql = "select * from  school_info";
-$result = mysqli_query($conn, $sql);
-$row = mysqli_fetch_assoc($result);
-// print_r($row);
-//exit;
+$institutes = array(
+    'K John Public School Sr. Secondary Asoli Nagpur',
+    'K John Public School Sr. Secondary Saoner',
+    'K John Public School Pipla-Besa',
+    "Little Johnny's Kindergarten Pardi (Nur–UKG)",
+    "Little Johnny's Kindergarten Shanti Nagar (Nur–UKG)",
+    "Little Johnny's Kindergarten Omkar Nagar (Nur–UKG)",
+);
+$classes = array('Nursery', 'LKG', 'UKG', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII');
 
-if(isset($_POST['Submit']))
-{
-  
-  $intname = htmlspecialchars($_POST['int-name']);
-  $moe = htmlspecialchars($_POST['moe']);
-  $studentname = htmlspecialchars($_POST['studentname']);
-  $gender = htmlspecialchars($_POST['gender']);
-  $fathername = htmlspecialchars($_POST['fathername']);
-  $fatherq = htmlspecialchars($_POST['fatherq']);
-  $fathero = htmlspecialchars($_POST['fathero']);
-  $mothername = htmlspecialchars($_POST['Mothername']);
-  $motherq = htmlspecialchars($_POST['Motherq']);
-  $mothero = htmlspecialchars($_POST['Mothero']);
-  $dob = htmlspecialchars($_POST['dob']);//=1984-06-14
-  $aclass = htmlspecialchars($_POST['aclass']);
-  $psname = htmlspecialchars($_POST['psname']);
-  $psaddr = htmlspecialchars($_POST['psaddr']);
-  $reason = htmlspecialchars($_POST['reason']);
-  $ctno = htmlspecialchars($_POST['ctno']);
-  $wctno = htmlspecialchars($_POST['whatsappno']);
-  $emailid = htmlspecialchars($_POST['emailid']);
-  $addr1 = htmlspecialchars($_POST['addr1']);
-  $addr2 = htmlspecialchars($_POST['addr2']);
-  $bstop = htmlspecialchars($_POST['bstop']);
-  $quries = htmlspecialchars($_POST['queries']);
+$errors = array();
+$reference = null;
+$old = array(
+    'intname' => $institutes[2], 'moe' => 'DAY SCHOLAR', 'studentname' => '', 'gender' => '', 'dob' => '',
+    'fathername' => '', 'fatherq' => '', 'fathero' => '', 'mothername' => '', 'motherq' => '', 'mothero' => '',
+    'aclass' => '', 'psname' => '', 'psaddr' => '', 'reason' => '', 'ctno' => '', 'whatsappno' => '',
+    'emailid' => '', 'addr1' => '', 'addr2' => '', 'bstop' => '', 'queries' => '',
+);
 
-  $status = "open";
-  $remark = "no remark";
-  $regyear = "26-27";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach ($old as $key => $value) {
+        $old[$key] = post($key, $key === 'intname' || $key === 'moe' ? $value : '');
+    }
+    $old['intname'] = post('intname', $institutes[2]);
+    $old['moe'] = post('moe', 'DAY SCHOLAR');
 
-  //$dor = date();
+    if (!csrf_valid()) {
+        $errors[] = 'Your session expired. Please refresh and submit again.';
+    }
+    if (post('website') !== '') {
+        $errors[] = 'Submission blocked.';
+    }
+    if (mb_strlen($old['studentname']) < 2) {
+        $errors[] = 'Please enter the student\'s full name.';
+    }
+    if ($old['gender'] === '') {
+        $errors[] = 'Please select the student\'s gender.';
+    }
+    if (!in_array($old['aclass'], $classes, true)) {
+        $errors[] = 'Please choose the class you are applying for.';
+    }
+    if (mb_strlen($old['fathername']) < 2) {
+        $errors[] = 'Please enter the father\'s name.';
+    }
+    if (!preg_match('/^[0-9+\-\s]{10,15}$/', $old['ctno'])) {
+        $errors[] = 'Please enter a valid contact number.';
+    }
+    if (!filter_var($old['emailid'], FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'Please enter a valid email address.';
+    }
+    if ($old['dob'] !== '' && strtotime($old['dob']) > time()) {
+        $errors[] = 'Date of birth cannot be in the future.';
+    }
+    $last = $_SESSION['last_registration'] ?? 0;
+    if (!$errors && (time() - (int) $last) < 30) {
+        $errors[] = 'Please wait a moment before submitting another application.';
+    }
 
-//echo $_POST['dob']);
-
-//exit;
-
-
-$insertquery = "INSERT INTO tbl_onlinereg VALUES (NULL, '$intname', '$moe', '$studentname', '$gender', '$fathername', '$fatherq', '$fathero', '$mothername', '$motherq', '$mothero', '$dob', '$aclass', '$psname', '$psaddr', '$reason', '$ctno', '$wctno', '$emailid', '$addr1', '$addr2', '$bstop', '$quries', '$status', '$remark', '$regyear', NOW())";
-
-//exit;
-
-if(mysqli_query($conn, $insertquery))
-{
-      echo "<script>alert('Application Submitted Succesfully! We will Contact You Shortly.')</script>";
+    if (!$errors) {
+        $row = db_query(
+            "INSERT INTO tbl_onlinereg (intname, moe, studentname, gender, fathername, fatherq, fathero, mothername, motherq, mothero, dob, class, psname, psaddr, reason, ctnno, wctno, emailid, addr1, addr2, bstop, quries, status, remark, regyear, dor)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', 'no remark', ?, ?)",
+            array(
+                $old['intname'], $old['moe'], $old['studentname'], $old['gender'], $old['fathername'], $old['fatherq'], $old['fathero'],
+                $old['mothername'], $old['motherq'], $old['mothero'], $old['dob'] !== '' ? $old['dob'] : null, $old['aclass'], $old['psname'], $old['psaddr'],
+                $old['reason'], $old['ctno'], $old['whatsappno'], $old['emailid'], $old['addr1'], $old['addr2'], $old['bstop'],
+                $old['queries'], admission_registration_year(), date('Y-m-d H:i:s'),
+            )
+        );
+        if ($row !== false) {
+            $_SESSION['last_registration'] = time();
+            $_SESSION['registration_year'] = admission_year();
+            $reference = $row->insert_id;
+            flash('registration', 'Application received. Our admission team will contact you within two working days.');
+            redirect('online-reg.php?ref=' . (int) $reference);
+        } else {
+            $errors[] = 'We could not submit your application right now. Please try again or call the office.';
+        }
+    }
 }
-else
-{
-  echo "<script>alert('Server Error!!! Please Try Again.')</script>";
+$success = flash('registration');
+if (!$reference && get_param('ref') !== '') {
+    $reference = (int) get_param('ref');
 }
 
-  
-}
+$page_title = 'Online Registration';
+$page_desc = 'Register online for admission to K John Public School, Pipla (Nursery to Class XII) for the ' . admission_year() . ' session.';
+$registeredYear = $_SESSION['registration_year'] ?? admission_year();
+include __DIR__ . '/header.php';
+page_hero('Online Registration', 'Admission enquiry form for the ' . admission_year() . ' session · Nursery to Class XII.', 'assets/img/page-hero/children.webp', array(array('label' => 'Admissions', 'href' => 'admission.php'), array('label' => 'Online Registration')));
 ?>
-<?php include('header.php'); ?>
-
-<section class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg');">
-  <div class="overlay"></div>
+<section class="section">
   <div class="container">
-    <div class="row no-gutters slider-text align-items-center justify-content-center">
-      <div class="col-md-9 ftco-animate text-center">
-        <h1 class="mb-2 bread">Online Registration</h1>
-
+    <?php if ($success): ?>
+      <div class="card card--pad text-center" data-reveal style="max-width:680px;margin:0 auto">
+        <span class="feature__icon" style="margin:0 auto 1rem"><?php echo icon('check-circle'); ?></span>
+        <h2 style="font-size:1.8rem">Application received</h2>
+        <p class="lead"><?php echo e($success); ?></p>
+        <p class="muted">Registered for the <strong><?php echo e($registeredYear); ?></strong> academic session.</p>
+        <?php if ($reference): ?>
+          <p class="muted">Your reference number is <strong>#<?php echo (int) $reference; ?></strong>. Please quote it in any follow-up call.</p>
+        <?php endif; ?>
+        <div class="btn-group" style="justify-content:center;margin-top:1.5rem">
+          <a class="btn" href="index.php"><?php echo icon('home'); ?>Back to home</a>
+          <a class="btn btn--outline" href="fees-structure.php"><?php echo icon('rupee'); ?>Fee structure</a>
+        </div>
       </div>
-    </div>
+    <?php else: ?>
+      <div class="split" style="align-items:start">
+        <div data-reveal>
+          <?php if ($errors): ?>
+            <div class="alert alert--error"><?php echo icon('alert'); ?><span><?php echo e(implode(' ', $errors)); ?></span></div>
+          <?php endif; ?>
+
+          <div class="session-note" data-reveal>
+            <span class="badge badge--accent">Session <?php echo e(admission_year()); ?></span>
+            <p>This application will be registered for the <strong><?php echo e(admission_year()); ?></strong> academic year. It takes about five minutes — have the student's details and a contact number ready.</p>
+          </div>
+
+          <form class="form" method="post" action="online-reg.php" data-validate>
+            <?php echo csrf_field(); ?>
+            <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+
+            <fieldset class="form-section">
+              <legend>1 · Institute &amp; mode</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="intname">Select institute</label>
+                  <select id="intname" name="intname" required>
+                    <?php foreach ($institutes as $institute): ?>
+                      <option value="<?php echo e($institute); ?>" <?php echo $old['intname'] === $institute ? 'selected' : ''; ?>><?php echo e($institute); ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="moe">Mode of education</label>
+                  <select id="moe" name="moe" required>
+                    <option value="DAY SCHOLAR" <?php echo $old['moe'] === 'DAY SCHOLAR' ? 'selected' : ''; ?>>Day scholar</option>
+                    <option value="RESIDENTIAL" <?php echo $old['moe'] === 'RESIDENTIAL' ? 'selected' : ''; ?>>Residential (boys, Std IV–XII)</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>2 · Student details</legend>
+              <div class="form-grid">
+                <div class="field field--full">
+                  <label for="studentname">Full name of student</label>
+                  <input id="studentname" name="studentname" type="text" required value="<?php echo e($old['studentname']); ?>" placeholder="As per birth certificate">
+                </div>
+                <div class="field">
+                  <label for="gender">Gender</label>
+                  <select id="gender" name="gender" required>
+                    <option value="">Select</option>
+                    <?php foreach (array('Male', 'Female', 'Other') as $g): ?>
+                      <option value="<?php echo e($g); ?>" <?php echo $old['gender'] === $g ? 'selected' : ''; ?>><?php echo e($g); ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="dob">Date of birth</label>
+                  <input id="dob" name="dob" type="date" max="<?php echo date('Y-m-d'); ?>" value="<?php echo e($old['dob']); ?>">
+                </div>
+                <div class="field">
+                  <label for="aclass">Class applying for</label>
+                  <select id="aclass" name="aclass" required>
+                    <option value="">Select class</option>
+                    <?php foreach ($classes as $class): ?>
+                      <option value="<?php echo e($class); ?>" <?php echo $old['aclass'] === $class ? 'selected' : ''; ?>><?php echo e($class); ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="bstop">Nearest bus stop <span class="hint">(optional)</span></label>
+                  <input id="bstop" name="bstop" type="text" value="<?php echo e($old['bstop']); ?>" placeholder="Locality / stop name">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>3 · Parent / guardian</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fathername">Father's name</label>
+                  <input id="fathername" name="fathername" type="text" required value="<?php echo e($old['fathername']); ?>">
+                </div>
+                <div class="field">
+                  <label for="fatherq">Father's qualification</label>
+                  <input id="fatherq" name="fatherq" type="text" value="<?php echo e($old['fatherq']); ?>">
+                </div>
+                <div class="field">
+                  <label for="fathero">Father's occupation</label>
+                  <input id="fathero" name="fathero" type="text" value="<?php echo e($old['fathero']); ?>">
+                </div>
+                <div class="field">
+                  <label for="mothername">Mother's name</label>
+                  <input id="mothername" name="mothername" type="text" value="<?php echo e($old['mothername']); ?>">
+                </div>
+                <div class="field">
+                  <label for="motherq">Mother's qualification</label>
+                  <input id="motherq" name="motherq" type="text" value="<?php echo e($old['motherq']); ?>">
+                </div>
+                <div class="field">
+                  <label for="mothero">Mother's occupation</label>
+                  <input id="mothero" name="mothero" type="text" value="<?php echo e($old['mothero']); ?>">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>4 · Contact &amp; address</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ctno">Contact number</label>
+                  <input id="ctno" name="ctno" type="tel" required value="<?php echo e($old['ctno']); ?>" placeholder="10-digit mobile number">
+                </div>
+                <div class="field">
+                  <label for="whatsappno">WhatsApp number <span class="hint">(optional)</span></label>
+                  <input id="whatsappno" name="whatsappno" type="tel" value="<?php echo e($old['whatsappno']); ?>">
+                </div>
+                <div class="field field--full">
+                  <label for="emailid">Email address</label>
+                  <input id="emailid" name="emailid" type="email" required value="<?php echo e($old['emailid']); ?>">
+                </div>
+                <div class="field">
+                  <label for="addr1">Residential address</label>
+                  <input id="addr1" name="addr1" type="text" value="<?php echo e($old['addr1']); ?>">
+                </div>
+                <div class="field">
+                  <label for="addr2">Area / locality</label>
+                  <input id="addr2" name="addr2" type="text" value="<?php echo e($old['addr2']); ?>">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>5 · Previous school</legend>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="psname">Previous school name</label>
+                  <input id="psname" name="psname" type="text" value="<?php echo e($old['psname']); ?>">
+                </div>
+                <div class="field">
+                  <label for="psaddr">Previous school address</label>
+                  <input id="psaddr" name="psaddr" type="text" value="<?php echo e($old['psaddr']); ?>">
+                </div>
+                <div class="field field--full">
+                  <label for="reason">Reason for seeking admission</label>
+                  <input id="reason" name="reason" type="text" value="<?php echo e($old['reason']); ?>" placeholder="Relocation, school change, first admission…">
+                </div>
+                <div class="field field--full">
+                  <label for="queries">Anything we should know? <span class="hint">(optional)</span></label>
+                  <textarea id="queries" name="queries" placeholder="Learning support needs, transport questions, etc."><?php echo e($old['queries']); ?></textarea>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="card card--pad" style="display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--canvas-alt);border:0">
+              <p class="form-note" style="margin:0;max-width:44ch">Submitting this form is an enquiry, not a confirmed admission. Fields marked required must be filled.</p>
+              <button class="btn btn--accent btn--lg" type="submit"><?php echo icon('edit'); ?>Submit application</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="stack" data-reveal>
+          <div class="card card--pad" style="background:var(--brand-050);border:0">
+            <span class="eyebrow">Before you start</span>
+            <ul class="check-list" style="margin-bottom:0">
+              <li><?php echo icon('check-circle'); ?><span>Keep the birth certificate handy for the date of birth.</span></li>
+              <li><?php echo icon('check-circle'); ?><span>Have the previous school details ready, if applicable.</span></li>
+              <li><?php echo icon('check-circle'); ?><span>Use a phone number that can receive calls during office hours.</span></li>
+            </ul>
+          </div>
+          <div class="card card--pad">
+            <span class="eyebrow">Need help?</span>
+            <h3 style="font-size:1.05rem">Call the admission desk</h3>
+            <?php $p = trim((string) setting('mobile1', '')); ?>
+            <?php if ($p): ?>
+              <a class="btn btn--sm" href="<?php echo e(telephone_href($p)); ?>"><?php echo icon('phone'); ?><?php echo e($p); ?></a>
+            <?php endif; ?>
+            <a class="btn btn--outline btn--sm mt-2" href="contact.php"><?php echo icon('message'); ?>Send an enquiry</a>
+          </div>
+          <div class="card card--pad">
+            <span class="eyebrow">Documents later</span>
+            <p class="muted" style="font-size:.87rem;margin:0">Photographs, report card and address proof are collected at the school office after the interaction.</p>
+          </div>
+        </aside>
+      </div>
+    <?php endif; ?>
   </div>
 </section>
-
-
-
-<section class="ftco-section ftco-no-pt ftco-no-pb contact-section">
-  <div class="container">
-    <div class="row d-flex align-items-stretch no-gutters">
-      <div class="col-md-8 p-4 p-md-5 bg-light">
-        <form method="POST">
-          <h5>Registration Form for New Admission 2026-27 (For STD Nur-XII)
-(Submission of Registration form does not guarantee the admission)</h5>
-        <fieldset style="color: #000;">
-          <legend>Institute Information</legend>
-          <div class="form-group">
-            <label>
-              <h5>Select Institute</h5>
-            </label>
-
-            <select name="int-name" class="form-control" required>
-              <option value="K John Public School Sr. Secondary Asoli Nagpur">K John Public School Sr. Secondary Asoli Nagpur</option>
-              <option value="K John Public School Sr. Secondary Saoner">K John Public School Sr. Secondary Saoner</option>
-              <option value="K John Public School Pipla-Besa">K John Public School Pipla-Besa</option>
-              <option value="Little Johnny's Kindergarten Pardi(Nur-UKG)">Little Johnny's Kindergarten Pardi(Nur-UKG)</option>
-              <option value="Little Johnny's Kindergarten Shanti Nagar (Nur-UKG)">Little Johnny's Kindergarten Shanti Nagar (Nur-UKG)</option>
-              <option value="Little Johnny's Kindergarten Omkar Nagar (Nur-UKG)">Little Johnny's Kindergarten Omkar Nagar (Nur-UKG)</option>
-            </select>
-          </div>  
-          
-          <div class="form-group">
-            <label>
-              <h5>Mode Of Education</h5F>
-            </label>
-            <select name="moe" class="form-control" required>
-              <option value="DAY SCHOLAR">DAY SCHOLAR</option>
-              <option value="RESIDANTIAL Only for Boys (BOARDING -STD 4 to 12)">RESIDANTIAL Only for Boys (BOARDING -STD 4 to 12)</option>
-            </select>
-          </div>
-          
-        </fieldset>
-
-        <fieldset style="color: #000;">
-          <legend>Student Information</legend>
-          
-          <div class="form-group">
-            <label>
-              <h5>Name of Student</h5>
-            </label>
-            <input type="text" name="studentname"  class="form-control" placeholder="Name of Student" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Gender</h5>
-            </label>
-            <select name="gender" class="form-control" required>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>
-              <h5>Father's Name</h5>
-            </label>
-            <input type="text" name="fathername"  class="form-control" placeholder="Fathers Name" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Father's Qualification</h5>
-            </label>
-            <input type="text" name="fatherq"  class="form-control" placeholder="Fathers Qualification" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Father's Occupation</h5>
-            </label>
-            <input type="text" name="fathero"  class="form-control" placeholder="Fathers Occupation" required>
-          </div>
-
-          <div class="form-group">
-            <label>
-              <h5>Mother's Name</h5>
-            </label>
-            <input type="text" name="Mothername"  class="form-control" placeholder="Mothers Name" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Mother's Qualification</h5>
-            </label>
-            <input type="text" name="Motherq"  class="form-control" placeholder="Mothers Qualification" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Mother's Occupation</h5>
-            </label>
-            <input type="text" name="Mothero"  class="form-control" placeholder="Mothers Occupation" required>
-          </div>
-          
-          <div class="form-group">
-            <label>
-              <h5>Date Of Birth</h5>
-            </label>
-            <input type="date" name="dob"  class="form-control" placeholder="Date Of Birth" required>
-          </div>
-
-          <fieldset>
-            <legend>Class Information</legend>
-          <div class="form-group">
-            <label>
-              <h5>Class of Admission</h5>
-            </label>
-            <select name="aclass" class="form-control" required>
-              <option value="NURSERY">NURSERY</option>
-              <option value="KG-I">KG-I</option>
-              <option value="KG-II">KG-II</option>
-              <option value="STD-1">STD 1</option>
-              <option value="STD-2">STD 2</option>
-              <option value="STD-3">STD 3</option>
-              <option value="STD-4">STD 4</option>
-              <option value="STD-5">STD 5</option>
-              <option value="STD-6">STD 6</option>
-              <option value="STD-7">STD 7</option>
-              <option value="STD-8">STD 8</option>
-              <option value="STD-9">STD 9</option>
-              <option value="STD-10">STD 10</option>
-              <option value="STD-11">STD 11</option>
-              <option value="STD-12">STD 12</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Previouse School Name</h5>
-            </label>
-            <input type="text" name="psname"  class="form-control" placeholder="Previouse School Name" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Previouse School Address</h5>
-            </label>
-            <input type="text" name="psaddr"  class="form-control" placeholder="Previouse School Address" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Reason For Leaving School</h5>
-            </label>
-            <input type="text" name="reason"  class="form-control" placeholder="Reason For Leaving School" required>
-          </div>
-
-          </fieldset>
-
-          <fieldset>
-            <legend>Contact Information</legend>
-
-            <div class="form-group">
-            <label>
-              <h5>Contact No</h5>
-            </label>
-            <input type="number" name="ctno"  class="form-control" placeholder="Contact Number" maxlength="11" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>WhatsApp No</h5>
-            </label>
-            <input type="number" name="whatsappno"  class="form-control" placeholder="Whatspp No" maxlength="11" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Email Id</h5>
-            </label>
-            <input type="email" name="emailid"  class="form-control" placeholder="Email Id" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>House No./Apartment Name</h5>
-            </label>
-            <input type="text" name="addr1"  class="form-control" placeholder="Address 1" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Area / Landmark</h5>
-            </label>
-            <input type="text" name="addr2"  class="form-control" placeholder="Address2" required>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Bus Stop</h5>
-            </label>
-            <input type="text" name="bstop"  class="form-control" placeholder="Bus Stop" required>
-          </div>
-
-          </fieldset>
-
-          <fieldset>
-            <legend>Other Information</legend>
-            <div class="form-group">
-            <label>
-              <h5>Queries</h5>
-            </label>
-            <textarea name="queries" id="" cols="30" rows="7" class="form-control" placeholder="Message"></textarea>
-          </div>
-          <div class="form-group">
-            <label>
-              <h5>Parents Declaration</h5>
-            </label>
-            <p> I/We certify that my/our child satisfies the eligibility requirements for admission as stated in the application document of K John Public School, Nagpur. I/We certify that I/we have furnished correct information and also undertake to inform the School immediately, in writing, of any subsequent changes. I/We agree that my/our child and I/we will abide by the rules and regulations of the School. I/We understand that the standard terms and conditions of the School will undergo revisions from time to time and will apply in all our dealings with the School. I/We agree to meet all financial responsibilities with respect to admission and education of my/our child to the School. I/We understand that any false / incorrect / incomplete information given by me/us may render this application invalid and, consequently, the admission granted based on it may be cancelled / withdrawn by the School. I/We also understand that submission of registration form does not guarantee admission. I/we understand that the data asked for vide this Google Form covers only the basic details to enable the School to process the admission request digitally and I/we undertake to fill out and submit the complete/standard 'Application for Admission' to the School Physically.</p>
-            <p><input type="checkbox" name="declaration"> I Agree</p>
-          </div>
-
-
-          </fieldset>
-          
-          <div class="form-group">
-            <input type="submit" name="Submit" value="Submit" class="btn btn-primary py-3 px-5">
-            <input type="reset" value="Reset" class="btn btn-primary py-3 px-5">
-          </div>
-        </form>
-      </div>
-      <div class="col-md-4">
-        <!-- <div class="col-md-6 d-flex align-items-stretch"> -->
-        <div class="col-md-12 d-flex">
-          <div class="bg-light box p-4 text-center">
-            <h3 class="mb-4">K. John Public School Sr. Secondary Asoli, Nagpur. </h3>
-            <div>
-              <img class="card-img" src="images/asoli.png" />
-            </div>
-          </div>
-        </div>
-        <div class="col-md-12 d-flex">
-          <div class="bg-light align-self-stretch box p-4 text-center">
-            <h3 class="mb-4">K. John Public School Sr. Secondary Saoner. </h3>
-            <div>
-              <img class="card-img" src="images/saoner.jpg" />
-            </div>
-          </div>
-        </div>
-        <div class="col-md-12 d-flex">
-          <div class="bg-light align-self-stretch box p-4 text-center">
-            <h3 class="mb-4">K. John Public School Pipla</h3>
-            <div>
-              <img class="card-img" src="images/pipla.png" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<?php include('footer.php'); ?>
-
-
-
-<!-- loader -->
-<div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px">
-    <circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee" />
-    <circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00" />
-  </svg></div>
-
-
-<script src="js/jquery.min.js"></script>
-<script src="js/jquery-migrate-3.0.1.min.js"></script>
-<script src="js/popper.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-<script src="js/jquery.easing.1.3.js"></script>
-<script src="js/jquery.waypoints.min.js"></script>
-<script src="js/jquery.stellar.min.js"></script>
-<script src="js/owl.carousel.min.js"></script>
-<script src="js/jquery.magnific-popup.min.js"></script>
-<script src="js/aos.js"></script>
-<script src="js/jquery.animateNumber.min.js"></script>
-<script src="js/scrollax.min.js"></script>
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-<script src="js/google-map.js"></script>
-<script src="js/main.js"></script>
-
-</body>
-
-</html>
+<?php include __DIR__ . '/footer.php'; ?>

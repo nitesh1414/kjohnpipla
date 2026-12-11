@@ -1,73 +1,39 @@
-<?php 
+<?php
+require_once __DIR__ . '/include/config.php';
+$row = db_row("SELECT * FROM pta WHERE id = 1") ?: array();
 
-include("header.php");    
-   
-$query1="SELECT * FROM `pta`";
-$pta=mysqli_query($conn, $query1);
-$row1 = mysqli_fetch_assoc($pta);
-
-
-
- //echo "<pre>";
- //print_r($row2);
-
- //echo $row2 ['name'];
- //exit;
-
-
-?>  
-    
-    <div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-      <div class="overlay"></div>
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-          <div class="col-md-8 ftco-animate text-center">
-            
-            <h1 class="mb-3 bread">Parents Teacher Association</h1>
-          </div>
+$page_title = 'Parents Teacher Association';
+$page_desc = 'The PTA at K John Public School brings parents and teachers together to support every child.';
+include __DIR__ . '/header.php';
+page_hero('Parents Teacher Association', 'Parents and teachers, working on the same side.', 'assets/img/page-hero/campus.webp', array(array('label' => 'PTA')));
+?>
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div class="split__body" data-reveal>
+        <span class="eyebrow">PTA</span>
+        <h2>Partnership, not a formality</h2>
+        <div class="prose">
+          <?php if (!empty($row['description'])): ?>
+            <?php echo $row['description']; ?>
+          <?php else: ?>
+            <?php empty_state('PTA information is being updated'); ?>
+          <?php endif; ?>
+        </div>
+      </div>
+      <div class="split__media" data-reveal>
+        <div class="card card--pad">
+          <span class="eyebrow">PTA at a glance</span>
+          <ul class="check-list" style="margin-bottom:1rem">
+            <li><?php echo icon('check-circle'); ?><span>Termly parent-teacher meetings for every class</span></li>
+            <li><?php echo icon('check-circle'); ?><span>Parent representatives from each section</span></li>
+            <li><?php echo icon('check-circle'); ?><span>Feedback channel for academics, transport and safety</span></li>
+          </ul>
+          <a class="btn btn--outline btn--sm" href="contact.php?subject=PTA"><?php echo icon('message'); ?>Write to the PTA</a>
         </div>
       </div>
     </div>
-
-
-    <section class="ftco-section">
-    	<div class="container">
-    		<div class="row d-flex">
-    		
-    			<div class="col-md-12 pl-md-5 ftco-animate">
-    				<!-- <h2 class="mb-12">Parents Teacher Association</h2> -->
-    				<p><?php echo ($row1['description']); ?></p>
-    			</div>
-    		</div>
-    	</div>
-    </section>
-    
-
-    <?php include('footer.php'); ?>
-    
-  
-
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
-
-
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/bootstrap-datepicker.js"></script>
-  <script src="js/jquery.timepicker.min.js"></script>
-  <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-  <script src="js/google-map.js"></script>
-  <script src="js/main.js"></script>
-    
-  </body>
-</html>
+  </div>
+</section>
+<?php cta_band(); ?>
+<?php include __DIR__ . '/footer.php'; ?>

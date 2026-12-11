@@ -1,102 +1,47 @@
-<?php 
+<?php
+require_once __DIR__ . '/include/config.php';
+$rows = db_all("SELECT * FROM `committee-for-anti-sexual` ORDER BY id ASC");
 
-include("header.php");    
-   
-$query1="SELECT * FROM `committee-for-anti-sexual`";
-$committee_for_anti_sexual=mysqli_query($conn, $query1);
-
-
-
- //echo "<pre>";
- //print_r($row2);
-
- //echo $row2 ['name'];
- //exit;
-
-
-?>    
-    
-    <div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-      <div class="overlay"></div>
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-          <div class="col-md-8 ftco-animate text-center">
-            
-            <h1 class="mb-3 bread">Committee For Anti Sexual Harrasment</h1>
-          </div>
-        </div>
+$page_title = 'Anti-Sexual Harassment Committee';
+$page_desc = 'The Committee for Anti Sexual Harassment (CASH) at K John Public School — members and how to reach them.';
+include __DIR__ . '/header.php';
+page_hero('Committee Against Sexual Harassment', 'A safe, confidential channel for students and staff under the POSH framework.', 'assets/img/page-hero/campus.webp', array(array('label' => 'CASH')));
+?>
+<section class="section">
+  <div class="container">
+    <div class="alert alert--info" data-reveal><?php echo icon('shield'); ?><span>Any concern shared with this committee is treated with strict confidentiality. You may also write directly to the Principal or the school office.</span></div>
+    <?php if ($rows): ?>
+      <div class="table-wrap mt-2" data-reveal>
+        <table class="table">
+          <thead><tr><th>Designation</th><th>Name</th></tr></thead>
+          <tbody>
+            <?php foreach ($rows as $row): ?>
+              <tr><td><?php echo e($row['key_name']); ?></td><td><strong><?php echo e($row['value']); ?></strong></td></tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php else: ?>
+      <div class="mt-2" data-reveal><?php empty_state('Committee details are being updated', 'Please contact the Principal\'s office for the current committee composition.'); ?></div>
+    <?php endif; ?>
+    <div class="grid-3 mt-4" data-reveal>
+      <div class="card card--pad">
+        <span class="feature__icon"><?php echo icon('lock'); ?></span>
+        <h3 style="font-size:1rem">Confidential</h3>
+        <p class="muted" style="font-size:.88rem">Complaints are recorded privately and reviewed only by committee members.</p>
+      </div>
+      <div class="card card--pad">
+        <span class="feature__icon"><?php echo icon('clock'); ?></span>
+        <h3 style="font-size:1rem">Timely response</h3>
+        <p class="muted" style="font-size:.88rem">Every written complaint is acknowledged and a hearing is scheduled promptly.</p>
+      </div>
+      <div class="card card--pad">
+        <span class="feature__icon"><?php echo icon('users'); ?></span>
+        <h3 style="font-size:1rem">Support</h3>
+        <p class="muted" style="font-size:.88rem">Counselling and support are arranged for anyone who needs it.</p>
       </div>
     </div>
-
-
-    <section class="ftco-section">
-      <div class="container">
-        <div class="row d-flex">
-        
-          <div class="col-md-12 pl-md-5 ftco-animate">
-            <h2 class="mb-12">Committee For Anti Sexual Harrasment</h2>
-            <!-- <h2>Black/Dark Table</h2> -->
-          <!-- <p>The .table-dark class adds a black background to the table:</p>             -->
-              <table class="table table-striped">
-                <thead>
-                  <tr>
-                    <th>Designation</th>
-                    <th>Name</th>
-                    
-                  </tr>
-                </thead>
-                <tbody>
-<?php
-    if(mysqli_num_rows($committee_for_anti_sexual) > 0){
- 
-      while($row1 = mysqli_fetch_assoc($committee_for_anti_sexual)){
-        
-?>        
-                  <tr>
-                    <td><?php echo ($row1['key_name']); ?></td>
-                    <td><?php echo ($row1['value']); ?></td>
-                    
-                  </tr>
-<?php
-     }
-     
-    }
-?>                    
-                 
-                  
-                </tbody>
-              </table>
-            
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <?php include('footer.php'); ?>
-    
-  
-
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
-
-
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/bootstrap-datepicker.js"></script>
-  <script src="js/jquery.timepicker.min.js"></script>
-  <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-  <script src="js/google-map.js"></script>
-  <script src="js/main.js"></script>
-    
-  </body>
-</html>
+  </div>
+</section>
+<?php cta_band('Reach the committee', 'Write to the school office marked “Confidential — CASH” or call to schedule a private meeting.'); ?>
+<?php include __DIR__ . '/footer.php'; ?>

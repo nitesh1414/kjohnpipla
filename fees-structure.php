@@ -1,86 +1,43 @@
-<?php 
-include("header.php");    
-   
-$query1="SELECT * FROM `school_fees_structure`";
-$school_fees_structure=mysqli_query($conn, $query1);
-   
+<?php
+require_once __DIR__ . '/include/config.php';
+$rows = db_all("SELECT * FROM school_fees_structure ORDER BY id ASC");
 
-
-
-
- //echo "<pre>";
- //print_r($row2);
-
- //echo $row2 ['name'];
- //exit;
-
-
-?>   
-    
-    <div class="hero-wrap hero-wrap-2" style="background-image: url('images/bg_2.jpg'); background-attachment:fixed;">
-      <div class="overlay"></div>
-      <div class="container">
-        <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
-          <div class="col-md-8 ftco-animate text-center">
-           
-            <h1 class="mb-3 bread">School Fees Structure</h1>
-          </div>
-        </div>
+$page_title = 'Fee Structure';
+$page_desc = 'Class-wise fee structure for K John Public School, Pipla Nagpur — published for parents and guardians.';
+include __DIR__ . '/header.php';
+page_hero('Fee Structure', 'Transparent, published fee details for every class.', 'assets/img/page-hero/campus.webp', array(array('label' => 'Fee Structure')));
+?>
+<section class="section">
+  <div class="container">
+    <div class="cluster" style="justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem">
+      <div class="section-heading" style="margin:0" data-reveal>
+        <span class="eyebrow"><?php echo e(admission_year()); ?></span>
+        <h2>Fees at a glance</h2>
+        <p>Fee statements are published as PDF documents. For instalment dates and payment modes, contact the office.</p>
+      </div>
+      <a class="btn btn--outline btn--sm" href="contact.php"><?php echo icon('phone'); ?>Fee enquiry</a>
+    </div>
+    <div data-reveal>
+      <?php document_list($rows, 'school_fees_structure_gallary'); ?>
+    </div>
+    <div class="grid-3 mt-4">
+      <div class="card card--pad" data-reveal>
+        <span class="badge">Payment</span>
+        <h3 class="mt-2" style="font-size:1rem">How to pay</h3>
+        <p class="muted" style="font-size:.88rem">Fees are accepted at the school office by cheque, demand draft or the approved digital modes notified each term.</p>
+      </div>
+      <div class="card card--pad" data-reveal>
+        <span class="badge badge--green">Concessions</span>
+        <h3 class="mt-2" style="font-size:1rem">Concessions</h3>
+        <p class="muted" style="font-size:.88rem">Sibling and staff concessions are available as per school policy. Please ask the office for eligibility details.</p>
+      </div>
+      <div class="card card--pad" data-reveal>
+        <span class="badge badge--accent">Receipts</span>
+        <h3 class="mt-2" style="font-size:1rem">Receipts</h3>
+        <p class="muted" style="font-size:.88rem">Always collect a numbered receipt. For duplicate receipts or fee reconciliation, write to the accounts desk.</p>
       </div>
     </div>
-
-
-    <section class="ftco-section">
-      <div class="container">
-        <div class="row d-flex">
-        
-          <div class="col-md-12 pl-md-5 ftco-animate">
-            <h2 class="mb-12">School Fees Structure</h2>
-            <hr>
-<?php
-    if(mysqli_num_rows($school_fees_structure) > 0){
- 
-      while($row1 = mysqli_fetch_assoc($school_fees_structure)){
-?>
-      
-            <a href="mandatory_disclosure_gallery/<?php echo ($row1['file_name']); ?>" target="_blank"><?php echo ($row1['name']); ?></a><br>
-              
-            
-<?php
- }
-}
- ?>            
-            
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <?php include('footer.php'); ?>
-    
-  
-
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
-
-
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/bootstrap-datepicker.js"></script>
-  <script src="js/jquery.timepicker.min.js"></script>
-  <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
-  <script src="js/google-map.js"></script>
-  <script src="js/main.js"></script>
-    
-  </body>
-</html>
+  </div>
+</section>
+<?php cta_band('Need help with fees?', 'Our accounts desk can explain instalments, concessions and receipts. Call or visit during office hours.'); ?>
+<?php include __DIR__ . '/footer.php'; ?>

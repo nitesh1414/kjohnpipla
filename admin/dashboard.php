@@ -1,216 +1,218 @@
 <?php
-require_once("../include/config.php");
+require_once __DIR__ . '/include/config.php';
+admin_require_login();
 
-// echo "dashboard.php";
-// echo "<pre>";
-// print_r($_SESSION['start']);
-// exit;
+$stats = array(
+    'applications' => (int) db_value("SELECT COUNT(*) FROM tbl_onlinereg"),
+    'applications_new' => (int) db_value("SELECT COUNT(*) FROM tbl_onlinereg WHERE status = 'open' OR status IS NULL OR status = ''"),
+    'messages_new' => (int) db_value("SELECT COUNT(*) FROM messages WHERE status = 'new'"),
+    'news' => (int) db_value("SELECT COUNT(*) FROM recent_news"),
+    'events' => (int) db_value("SELECT COUNT(*) FROM recent_events"),
+    'photos' => (int) db_value("SELECT COUNT(*) FROM tblimages"),
+    'staff' => (int) db_value("SELECT COUNT(*) FROM staff_list"),
+    'slides' => (int) db_value("SELECT COUNT(*) FROM home_slider WHERE is_active = 1"),
+);
 
+$recentApplications = db_all("SELECT regid, studentname, class, intname, gender, fathername, ctnno, dor, status FROM tbl_onlinereg ORDER BY regid DESC LIMIT 6");
+$recentMessages = db_all("SELECT id, name, email, phone, subject, message, status, created_at FROM messages ORDER BY id DESC LIMIT 5");
 
-
-if (!isset($_SESSION['start']['id'])) {
-  echo "<script>window.location = 'index.php';</script>";
-  exit;
+// Applications for the last six months.
+$months = array();
+$counts = array();
+for ($i = 5; $i >= 0; $i--) {
+    $key = date('Y-m', strtotime("-$i months"));
+    $months[$key] = date('M', strtotime($key . '-01'));
+    $counts[$key] = 0;
 }
+$rows = db_all("SELECT substr(dor, 1, 7) AS ym, COUNT(*) AS total FROM tbl_onlinereg WHERE dor IS NOT NULL GROUP BY substr(dor, 1, 7)");
+foreach ($rows as $row) {
+    if (isset($counts[$row['ym']])) {
+        $counts[$row['ym']] = (int) $row['total'];
+    }
+}
+$maxCount = max(1, max($counts));
 
-$sql1 = "SELECT * FROM `school_info` where id=1";
+// Content readiness checklist.
+$checks = array(
+    array('label' => 'Home slider has live slides', 'ok' => $stats['slides'] > 0, 'href' => 'content.php?module=slider'),
+    array('label' => 'Mandatory disclosures uploaded', 'ok' => (int) db_value("SELECT COUNT(*) FROM mandatory_disclosure WHERE file_name <> ''") >= 5, 'href' => 'content.php?module=disclosures'),
+    array('label' => 'Staff directory published', 'ok' => $stats['staff'] > 0, 'href' => 'content.php?module=staff'),
+    array('label' => 'Gallery albums visible', 'ok' => $stats['photos'] > 0, 'href' => 'media.php'),
+    array('label' => 'Contact details set', 'ok' => (setting('mobile1') !== '' && setting('email') !== ''), 'href' => 'settings.php'),
+    array('label' => 'School logo uploaded', 'ok' => is_file(KJPS_ROOT . '/site_logo/' . setting('site_logo', 'kjps_logo.png')), 'href' => 'settings.php'),
+);
+$done = count(array_filter($checks, function ($c) { return $c['ok']; }));
 
-$result = mysqli_query($conn, $sql1);
-$row = mysqli_fetch_array($result);
-
+admin_layout_start('Dashboard', 'dashboard.php', array('crumb' => 'Overview'));
 ?>
-<!DOCTYPE html>
-<html>
-
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Admin Panel | Dashboard | K John Public School </title>
-  <!-- Tell the browser to be responsive to screen width -->
-  <?php include("include/head.php"); ?>
-</head>
-
-<body class="hold-transition sidebar-mini">
-  <div class="wrapper">
-
-    <?php include("include/header.php"); ?>
-    <?php include("include/aside.php"); ?>
-    <!-- Content Wrapper. Contains page content -->
-    <div class="content-wrapper">
-      <!-- Content Header (Page header) -->
-      <div class="content-header">
-        <div class="container-fluid">
-          <div class="row mb-2">
-            <div class="col-sm-6">
-              <h1 class="m-0 text-dark">Dashboard</h1>
-            </div><!-- /.col -->
-            <div class="col-sm-6">
-              <ol class="breadcrumb float-sm-right">
-                <li class="breadcrumb-item"><a href="#">Home</a></li>
-                <li class="breadcrumb-item active">Dashboard</li>
-              </ol>
-            </div><!-- /.col -->
-          </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-      </div>
-      <!-- /.content-header -->
-
-      <!-- Main content -->
-      <section class="content">
-
-        <div class="row">
-          <div class="col-md-6">
-            <div class="pull-left">
-              <a href="edit-school.php" class="btn btn-primary btn-edit">Edit School</a>
-
-              <a href="online-application.php" class="btn btn-primary btn-edit">Online Application</a>
-            </div>
-
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-6">
-
-
-            <!-- <div class="pull-left">
-      <a href="dashboard.php" class="btn btn-primary btn-edit">Go Back</a>
-   </div> -->
-            <div class="form-group">
-              <label for="name">School Name</label>
-              <input type="text" class="form-control" id="name" name="name" placeholder="Enter School Name" value="<?php echo $row['school_name'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-            <div class="form-group">
-              <label for="logo">School Logo</label>
-              <img src="<?php echo "../site_logo/" . $row['site_logo']; ?>" alt="Site Logo" height="50">
-              <?php //echo $absolute_url."/site_logo/".$row['site_logo'] ;
-              ?>
-
-            </div>
-
-            <div class="form-group">
-              <label for="address">Address</label>
-              <textarea class="form-control" rows="5" id="address" name="address" readonly><?php echo $row['address'] ?></textarea>
-            </div>
-
-            <div class="form-group">
-              <label for="mobile1">Mobile 1</label>
-              <input type="text" class="form-control" id="mobile1" name="mobile1" placeholder="Enter Mobile Number 1" value="<?php echo $row['mobile1'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-            <div class="form-group">
-              <label for="mobile2">Mobile 2</label>
-              <input type="text" class="form-control" id="mobile2" name="mobile2" placeholder="Enter Mobile Number 2" value="<?php echo $row['mobile2'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-            <div class="form-group">
-              <label for="landline1">Landline 1</label>
-              <input type="text" class="form-control" id="landline1" name="landline1" placeholder="Enter Landline Number 1" value="<?php echo $row['landline1'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-            <div class="form-group">
-              <label for="landline1">Landline 2</label>
-              <input type="text" class="form-control" id="landline2" name="landline2" placeholder="Enter Landline Number 2" value="<?php echo $row['landline2'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-            <div class="form-group">
-              <label for="fax">Fax</label>
-              <input type="text" class="form-control" id="fax" name="fax" placeholder="Enter Fax Number" value="<?php echo $row['fax'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-
-
-
-            <div class="form-group">
-              <label for="email">Email address</label>
-              <input type="email" class="form-control" id="email" name="email" aria-describedby="emailHelp" placeholder="Enter email" value="<?php echo $row['email'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-          </div>
-
-          <div class="col-md-6">
-
-            <div class="form-group">
-              <label for="fax">Certified Teachers</label>
-              <input type="number" class="form-control" id="certified_teachers" name="certified_teachers" placeholder="Enter Certified Teachers Count" value="<?php echo $row['certified_teachers'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-            <div class="form-group">
-              <label for="fax">Successfull Kids</label>
-              <input type="text" class="form-control" id="successfull_kids" name="successfull_kids" placeholder="Enter Successfull Kids Count" value="<?php echo $row['successfull_kids'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-            <div class="form-group">
-              <label for="fax">Happy Parents</label>
-              <input type="text" class="form-control" id="happy_parents" name="happy_parents" placeholder="Enter Happy Parents Count" value="<?php echo $row['happy_parents'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-            <div class="form-group">
-              <label for="fax">Awards Won</label>
-              <input type="text" class="form-control" id="awards_won" name="awards_won" placeholder="Enter Awards Won Count" value="<?php echo $row['awards_won'] ?>" readonly>
-              <!-- <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small> -->
-            </div>
-
-          </div>
-
-
-        </div>
-
-      </section>
-
-
-      <!-- /.content -->
-    </div>
-    <!-- /.content-wrapper -->
-    <?php include("include/footer.php"); ?>
-
+<section class="cms-hero">
+  <div>
+    <h2>Good <?php echo (date('H') < 12 ? 'morning' : (date('H') < 17 ? 'afternoon' : 'evening')); ?>, <?php echo e(admin_name()); ?>.</h2>
+    <p><?php echo $stats['applications_new']; ?> admission enquir<?php echo $stats['applications_new'] === 1 ? 'y' : 'ies'; ?> and <?php echo $stats['messages_new']; ?> new message<?php echo $stats['messages_new'] === 1 ? '' : 's'; ?> are waiting. Everything else on the site is up to date.</p>
   </div>
-  <!-- ./wrapper -->
+  <div class="cms-hero__actions">
+    <a class="cms-btn cms-btn--accent" href="content.php?module=news&amp;action=new"><?php echo icon('plus'); ?>Post news</a>
+    <a class="cms-btn" href="../index.php" target="_blank" rel="noopener"><?php echo icon('external'); ?>View website</a>
+  </div>
+</section>
 
-  <!-- jQuery -->
-  <script src="plugins/jquery/jquery.min.js"></script>
-  <!-- jQuery UI 1.11.4 -->
-  <script src="plugins/jquery-ui/jquery-ui.min.js"></script>
-  <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-  <script>
-    $.widget.bridge('uibutton', $.ui.button)
-  </script>
-  <!-- Bootstrap 4 -->
-  <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <!-- ChartJS -->
-  <script src="plugins/chart.js/Chart.min.js"></script>
-  <!-- Sparkline -->
-  <script src="plugins/sparklines/sparkline.js"></script>
-  <!-- JQVMap -->
-  <script src="plugins/jqvmap/jquery.vmap.min.js"></script>
-  <script src="plugins/jqvmap/maps/jquery.vmap.usa.js"></script>
-  <!-- jQuery Knob Chart -->
-  <script src="plugins/jquery-knob/jquery.knob.min.js"></script>
-  <!-- daterangepicker -->
-  <script src="plugins/moment/moment.min.js"></script>
-  <script src="plugins/daterangepicker/daterangepicker.js"></script>
-  <!-- Tempusdominus Bootstrap 4 -->
-  <script src="plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
-  <!-- Summernote -->
-  <script src="plugins/summernote/summernote-bs4.min.js"></script>
-  <!-- overlayScrollbars -->
-  <script src="plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
-  <!-- AdminLTE App -->
-  <script src="dist/js/adminlte.js"></script>
-  <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-  <script src="dist/js/pages/dashboard.js"></script>
-  <!-- AdminLTE for demo purposes -->
-  <script src="dist/js/demo.js"></script>
-</body>
+<div class="cms-stats">
+  <a class="cms-stat" href="applications.php">
+    <span class="cms-stat__icon"><?php echo icon('clipboard'); ?></span>
+    <div class="cms-stat__value"><?php echo $stats['applications']; ?></div>
+    <div class="cms-stat__label">Admission enquiries</div>
+    <?php if ($stats['applications_new']): ?><span class="cms-stat__trend"><?php echo $stats['applications_new']; ?> new</span><?php endif; ?>
+  </a>
+  <a class="cms-stat" href="messages.php">
+    <span class="cms-stat__icon"><?php echo icon('message'); ?></span>
+    <div class="cms-stat__value"><?php echo $stats['messages_new']; ?></div>
+    <div class="cms-stat__label">Unread messages</div>
+  </a>
+  <a class="cms-stat" href="content.php?module=news">
+    <span class="cms-stat__icon"><?php echo icon('newspaper'); ?></span>
+    <div class="cms-stat__value"><?php echo $stats['news'] + $stats['events']; ?></div>
+    <div class="cms-stat__label">News &amp; events published</div>
+  </a>
+  <a class="cms-stat" href="media.php">
+    <span class="cms-stat__icon"><?php echo icon('camera'); ?></span>
+    <div class="cms-stat__value"><?php echo $stats['photos']; ?></div>
+    <div class="cms-stat__label">Gallery photographs</div>
+  </a>
+</div>
 
-</html>
+<div class="cms-grid cms-grid--3">
+  <section class="cms-card" style="grid-column: span 2;">
+    <header class="cms-card__head">
+      <div>
+        <h3>Admission enquiries</h3>
+        <p>Last six months</p>
+      </div>
+      <a class="cms-link" href="applications.php">Open inbox →</a>
+    </header>
+    <div class="cms-card--pad">
+      <div class="cms-chart" role="img" aria-label="Admission enquiries per month">
+        <?php foreach ($counts as $key => $total): ?>
+          <div class="cms-chart__bar">
+            <div class="cms-chart__fill" style="height: <?php echo max(4, round($total / $maxCount * 100)); ?>%;">
+              <span><?php echo $total; ?></span>
+            </div>
+            <div class="cms-chart__label"><?php echo e($months[$key]); ?></div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+
+  <section class="cms-card">
+    <header class="cms-card__head">
+      <div>
+        <h3>Quick actions</h3>
+        <p>Common office tasks</p>
+      </div>
+    </header>
+    <div class="cms-card--pad">
+      <div class="cms-quick">
+        <a href="content.php?module=news&amp;action=new"><?php echo icon('newspaper'); ?>Post news</a>
+        <a href="content.php?module=events&amp;action=new"><?php echo icon('calendar'); ?>Add an event</a>
+        <a href="media.php#upload"><?php echo icon('camera'); ?>Upload photos</a>
+        <a href="content.php?module=staff&amp;action=new"><?php echo icon('users'); ?>Add staff</a>
+        <a href="documents.php"><?php echo icon('folder'); ?>Documents</a>
+        <a href="settings.php"><?php echo icon('settings'); ?>Site settings</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="cms-grid cms-grid--2 u-mt-2">
+  <section class="cms-card">
+    <header class="cms-card__head">
+      <div>
+        <h3>Latest enquiries</h3>
+        <p>Newest admission forms</p>
+      </div>
+      <a class="cms-link" href="applications.php">All →</a>
+    </header>
+    <?php if ($recentApplications): ?>
+      <div class="cms-table-wrap" style="border:0;box-shadow:none;">
+        <table class="cms-table" style="min-width:0;">
+          <tbody>
+          <?php foreach ($recentApplications as $app): ?>
+            <tr>
+              <td>
+                <div class="cms-table__title">
+                  <span class="cms-avatar" style="width:32px;height:32px;font-size:.8rem;"><?php echo e(strtoupper(substr($app['studentname'] ?: '?', 0, 1))); ?></span>
+                  <span>
+                    <strong><?php echo e($app['studentname'] ?: 'Unnamed enquiry'); ?></strong>
+                    <span>Class <?php echo e($app['class']); ?> · <?php echo e($app['intname']); ?></span>
+                  </span>
+                </div>
+              </td>
+              <td class="u-small u-muted u-nowrap"><?php echo e(admin_time_ago($app['dor'])); ?></td>
+              <td class="u-right"><a class="cms-row-btn" href="applications.php?id=<?php echo (int) $app['regid']; ?>" aria-label="Open enquiry"><?php echo icon('chevron-right'); ?></a></td>
+            </tr>
+          <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php else: ?>
+      <div class="cms-empty">
+        <?php echo icon('clipboard'); ?>
+        <h3>No enquiries yet</h3>
+        <p>Forms submitted through the website will appear here.</p>
+      </div>
+    <?php endif; ?>
+  </section>
+
+  <section class="cms-card">
+    <header class="cms-card__head">
+      <div>
+        <h3>Inbox</h3>
+        <p>Latest messages from the contact form</p>
+      </div>
+      <a class="cms-link" href="messages.php">All →</a>
+    </header>
+    <?php if ($recentMessages): ?>
+      <?php foreach ($recentMessages as $message): ?>
+        <div class="message-item">
+          <div class="message-item__head">
+            <div>
+              <strong><?php echo e($message['name']); ?></strong>
+              <span><?php echo e($message['subject'] ?: 'General enquiry'); ?> · <?php echo e(admin_time_ago($message['created_at'])); ?></span>
+            </div>
+            <span class="cms-pill <?php echo $message['status'] === 'new' ? 'cms-pill--orange' : 'cms-pill--grey'; ?>"><?php echo e($message['status']); ?></span>
+          </div>
+        </div>
+      <?php endforeach; ?>
+      <div class="cms-card--pad">
+        <a class="cms-btn cms-btn--soft cms-btn--block" href="messages.php">Open inbox</a>
+      </div>
+    <?php else: ?>
+      <div class="cms-empty">
+        <?php echo icon('message'); ?>
+        <h3>Inbox is clear</h3>
+        <p>Messages from parents appear here.</p>
+      </div>
+    <?php endif; ?>
+  </section>
+</div>
+
+<section class="cms-card u-mt-2">
+  <header class="cms-card__head">
+    <div>
+      <h3>Website readiness</h3>
+      <p><?php echo $done; ?> of <?php echo count($checks); ?> checks complete</p>
+    </div>
+    <a class="cms-link" href="../index.php" target="_blank" rel="noopener">Preview site →</a>
+  </header>
+  <div class="cms-card--pad">
+    <div class="cms-grid cms-grid--2">
+      <?php foreach ($checks as $check): ?>
+        <a class="u-flex" href="<?php echo e($check['href']); ?>" style="padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;color:<?php echo $check['ok'] ? 'var(--ink-soft)' : 'var(--ink)'; ?>;">
+          <span style="color: <?php echo $check['ok'] ? 'var(--green)' : 'var(--muted)'; ?>; display:inline-flex;"><?php echo icon($check['ok'] ? 'check-circle' : 'alert'); ?></span>
+          <span class="u-small"><?php echo e($check['label']); ?></span>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php admin_layout_end(); ?>
